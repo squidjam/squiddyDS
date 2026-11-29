@@ -1,6 +1,6 @@
 # Squiddy Design System — Design Report
 
-> Generated using the **design-critique skill** (`.agents/skills/design-critique/`), grounded in WCAG 2.2 AA, cognitive psychology, and established design principles.
+> Generated using the **design-critique skill** (`.github/skills/design-critique/`), grounded in WCAG 2.2 AA, cognitive psychology, and established design principles.
 >
 > **Date:** 2026-11-22
 > **Author:** Rebecca Frances Cansinos
