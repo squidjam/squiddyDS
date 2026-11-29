@@ -13,6 +13,9 @@ export interface FormField {
  *
  * Wraps form fields and provides validation state management.
  * Tracks field validity and provides overall form state.
+ * Named native controls and sq-input, sq-textarea, sq-select, sq-checkbox,
+ * sq-radio, their groups, and sq-range are included in submit detail.formData.
+ * Submission is event-driven; this component does not navigate or send a request.
  *
  * @slot - Form content
  * @slot header - Form header
@@ -87,6 +90,96 @@ export class SqForm extends LitElement {
 
   @state() private _submitted = false;
   @state() private _errors: { name: string; message: string }[] = [];
+  private _submitter: Element | null = null;
+
+  override connectedCallback() {
+    super.connectedCallback();
+    this.addEventListener('click', this._onClick);
+    this.addEventListener('keydown', this._onKeyDown);
+  }
+
+  override disconnectedCallback() {
+    this.removeEventListener('click', this._onClick);
+    this.removeEventListener('keydown', this._onKeyDown);
+    super.disconnectedCallback();
+  }
+
+  private _onClick = (event: MouseEvent) => {
+    if (event.defaultPrevented || this.disabled) return;
+    const target = event.target as Element;
+    const button = target.closest('sq-button, button, input');
+    if (!button || button.closest('sq-form') !== this || this._disabledByFieldset(button)) return;
+    if (button instanceof HTMLButtonElement || button instanceof HTMLInputElement) {
+      if (button.type !== 'submit' || button.matches(':disabled') || button.form) return;
+    } else {
+      const custom = button as HTMLElement & { type: string; disabled: boolean; loading: boolean };
+      if (custom.type !== 'submit' || custom.disabled || custom.loading) return;
+    }
+    event.preventDefault();
+    this._requestSubmit(button);
+  };
+
+  private _requestSubmit(submitter: Element | null = null) {
+    this._submitter = submitter;
+    try {
+      this.renderRoot.querySelector('form')?.requestSubmit();
+    } finally {
+      this._submitter = null;
+    }
+  }
+
+  private _onKeyDown = (event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.key !== 'Enter' || event.isComposing || this.disabled) return;
+    const target = event.target as Element;
+    if (target.closest('sq-form') !== this) return;
+    const input = target instanceof HTMLInputElement ? target : target.localName === 'sq-input' ? target.shadowRoot?.querySelector('input') : null;
+    if (!input || input.disabled || input.form || this._disabledByFieldset(target) || !['text', 'search', 'url', 'tel', 'email', 'password', 'number'].includes(input.type)) return;
+    event.preventDefault();
+    this._requestSubmit();
+  };
+
+  private _controls() {
+    return Array.from(this.querySelectorAll('input, select, textarea, sq-input, sq-textarea, sq-select, sq-checkbox, sq-radio, sq-checkbox-group, sq-radio-group, sq-range'))
+      .filter(el => el.closest('sq-form') === this && !el.closest('form'));
+  }
+
+  private _disabledByFieldset(element: Element) {
+    for (let parent = element.parentElement; parent && parent !== this; parent = parent.parentElement) {
+      if (parent instanceof HTMLFieldSetElement && parent.disabled) {
+        const legend = Array.from(parent.children).find(child => child instanceof HTMLLegendElement);
+        if (!legend?.contains(element)) return true;
+      }
+    }
+    return false;
+  }
+
+  private _nativeControls(element: Element): (HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement)[] {
+    if (element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement) return [element];
+    return Array.from(element.shadowRoot?.querySelectorAll('input, select, textarea') ?? []);
+  }
+
+  private _collectControls(formData: FormData) {
+    for (const element of this._controls()) {
+      const name = element.getAttribute('name');
+      if (!name || element.matches(':disabled') || this._disabledByFieldset(element) || (element as HTMLElement & { disabled?: boolean }).disabled) continue;
+      for (const control of this._nativeControls(element)) {
+        if (control.matches(':disabled')) continue;
+        if (control instanceof HTMLInputElement) {
+          if (['button', 'submit', 'reset', 'image'].includes(control.type)) continue;
+          if ((control.type === 'checkbox' || control.type === 'radio') && !control.checked) continue;
+          if (control.type === 'file') {
+            for (const file of Array.from(control.files ?? [])) formData.append(name, file);
+            continue;
+          }
+        }
+        if (control instanceof HTMLSelectElement && control.multiple) {
+          for (const option of Array.from(control.selectedOptions)) if (!option.disabled && !option.closest('optgroup:disabled')) formData.append(name, option.value);
+        } else {
+          formData.append(name, control.value);
+        }
+      }
+    }
+  }
 
 
   /**
@@ -139,6 +232,7 @@ export class SqForm extends LitElement {
 
   private _onSubmit = (e: SubmitEvent) => {
     e.preventDefault();
+    if (this.disabled) return;
     this._submitted = true;
 
     // Mark all fields as touched
@@ -149,10 +243,23 @@ export class SqForm extends LitElement {
       return;
     }
 
+    if (!this.noValidate && !(this._submitter instanceof HTMLButtonElement && this._submitter.formNoValidate) && !(this._submitter instanceof HTMLInputElement && this._submitter.formNoValidate)) {
+      for (const element of this._controls()) {
+        if (this._disabledByFieldset(element) || (element as HTMLElement & { disabled?: boolean }).disabled) continue;
+        for (const control of this._nativeControls(element)) {
+          if (!control.reportValidity()) return;
+        }
+      }
+    }
+
     const formData = new FormData();
+    this._collectControls(formData);
+    const controlNames = new Set(formData.keys());
     this.fields.forEach(f => {
-      formData.append(f.name, String(f.value));
+      if (!controlNames.has(f.name)) formData.append(f.name, String(f.value));
     });
+    const submitterName = this._submitter?.getAttribute('name');
+    if (submitterName) formData.append(submitterName, this._submitter?.getAttribute('value') ?? '');
 
     this.dispatchEvent(new CustomEvent('submit', {
       detail: {

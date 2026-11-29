@@ -486,6 +486,7 @@ test.describe('sq-fieldset', () => {
 // sq-form tests
 test.describe('sq-form', () => {
   test.beforeEach(async ({ page }) => {
+    await page.goto('/');
     await page.setContent(`
       <link rel="stylesheet" href="/src/tokens/tokens.css">
       <script type="module">
@@ -494,7 +495,7 @@ test.describe('sq-form', () => {
       </script>
       <div id="container"></div>
     `);
-    await page.waitForTimeout(500);
+    await page.waitForFunction(() => Boolean(customElements.get('sq-form') && customElements.get('sq-input')));
   });
 
   test('renders form element', async ({ page }) => {
@@ -509,12 +510,13 @@ test.describe('sq-form', () => {
 
   test('supports different methods', async ({ page }) => {
     await page.locator('#container').evaluate(el => {
-      el.innerHTML = '<sq-form method="GET"></sq-form>';
+      el.innerHTML = '<sq-form method="GET"><sq-input label="Name"></sq-input></sq-form>';
     });
     await page.waitForTimeout(100);
 
     const form = page.locator('sq-form');
     await expect(form).toBeVisible();
+    await expect(form.locator('form')).toHaveAttribute('method', 'GET');
   });
 });
 

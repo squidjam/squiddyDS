@@ -27,10 +27,15 @@ type Story = StoryObj;
 
 export const Default: Story = {
   render: () => html`
-    <sq-form>
-      <sq-input label="Name" placeholder="Enter your name"></sq-input>
-      <sq-input label="Email" type="email" placeholder="Enter your email"></sq-input>
+    <sq-form @submit=${(event: CustomEvent<{ formData: FormData }>) => {
+      const form = event.currentTarget as HTMLElement;
+      const output = form.querySelector('output');
+      if (output) output.textContent = `Submitted: ${event.detail.formData.get('name')} (${event.detail.formData.get('email')})`;
+    }}>
+      <sq-input name="name" label="Name" placeholder="Enter your name" required></sq-input>
+      <sq-input name="email" label="Email" type="email" placeholder="Enter your email" required></sq-input>
       <sq-button type="submit" variant="primary">Submit</sq-button>
+      <output aria-live="polite"></output>
     </sq-form>
   `,
 };
