@@ -8,7 +8,8 @@ import { customElement, property } from 'lit/decorators.js';
  * The `sq-theme` attribute accepts a theme name (e.g. "blue", "red", "cyan", "rainbow") that applies a set
  * of CSS custom property overrides to all children.
  *
- * Can be combined with `sq-mode="dark"` for dark mode support.
+ * Can be combined with `sq-mode="dark"` or `sq-mode="light"` for explicit color modes.
+ * Nested themes inherit their nearest ancestor's mode unless they set their own `sq-mode`.
  *
  * Available themes: blue, red, lime, cyan, green, gold, pink, fuchsia, magenta, rainbow, sq-theme
  *
@@ -23,7 +24,7 @@ import { customElement, property } from 'lit/decorators.js';
  * - `sq-preset="sunset"`: Orange→pink gradient backgrounds, soft corners, deep shadows.
  * - `sq-preset="ocean"`: Blue→teal gradient backgrounds, soft corners, deep shadows.
  *
- * Presets override any `sq-theme` value. Modifiers layer on top of both themes and presets.
+ * Presets override any `sq-theme` value. Explicit modifiers always override both themes and presets.
  *
  * @example
  *   <sq-theme sq-theme="blue">
@@ -55,6 +56,11 @@ export class SqTheme extends LitElement {
   static override styles = css`
     :host {
       display: block;
+    }
+
+    .theme-wrapper {
+      --sq-bg-gradient: none;
+      background: var(--sq-bg-gradient);
     }
 
     /* ======================================================================
@@ -974,7 +980,7 @@ export class SqTheme extends LitElement {
     }
 
     /* sq-theme — Dark Mode overrides for rainbow cycling */
-    :host([sq-theme="sq-theme"][sq-mode="dark"]) .theme-wrapper > *,
+    :host([sq-theme="sq-theme"][data-effective-mode="dark"]) .theme-wrapper > *,
     :host([sq-theme="sq-theme"]) .theme-wrapper[sq-mode="dark"] > * {
       --sq-bg-default: #1A1A2E;
       --sq-bg-surface: #16213E;
@@ -986,7 +992,7 @@ export class SqTheme extends LitElement {
       --sq-shadow-lg: 0px 16px 40px 0px rgba(0, 0, 0, 0.6);
     }
 
-    :host([sq-theme="sq-theme"][sq-mode="dark"]) .theme-wrapper > *:nth-child(8n+1),
+    :host([sq-theme="sq-theme"][data-effective-mode="dark"]) .theme-wrapper > *:nth-child(8n+1),
     :host([sq-theme="sq-theme"]) .theme-wrapper[sq-mode="dark"] > *:nth-child(8n+1) {
       --sq-bg-default: #1A0F0F;
       --sq-bg-surface: #2D1B1B;
@@ -997,7 +1003,7 @@ export class SqTheme extends LitElement {
       --sq-fg-inverse: #1A0F0F;
     }
 
-    :host([sq-theme="sq-theme"][sq-mode="dark"]) .theme-wrapper > *:nth-child(8n+2),
+    :host([sq-theme="sq-theme"][data-effective-mode="dark"]) .theme-wrapper > *:nth-child(8n+2),
     :host([sq-theme="sq-theme"]) .theme-wrapper[sq-mode="dark"] > *:nth-child(8n+2) {
       --sq-bg-default: #0F1A0A;
       --sq-bg-surface: #1B2D14;
@@ -1008,7 +1014,7 @@ export class SqTheme extends LitElement {
       --sq-fg-inverse: #0F1A0A;
     }
 
-    :host([sq-theme="sq-theme"][sq-mode="dark"]) .theme-wrapper > *:nth-child(8n+3),
+    :host([sq-theme="sq-theme"][data-effective-mode="dark"]) .theme-wrapper > *:nth-child(8n+3),
     :host([sq-theme="sq-theme"]) .theme-wrapper[sq-mode="dark"] > *:nth-child(8n+3) {
       --sq-bg-default: #0A1A18;
       --sq-bg-surface: #142D2A;
@@ -1019,7 +1025,7 @@ export class SqTheme extends LitElement {
       --sq-fg-inverse: #0A1A18;
     }
 
-    :host([sq-theme="sq-theme"][sq-mode="dark"]) .theme-wrapper > *:nth-child(8n+4),
+    :host([sq-theme="sq-theme"][data-effective-mode="dark"]) .theme-wrapper > *:nth-child(8n+4),
     :host([sq-theme="sq-theme"]) .theme-wrapper[sq-mode="dark"] > *:nth-child(8n+4) {
       --sq-bg-default: #0A1A0A;
       --sq-bg-surface: #142D14;
@@ -1030,7 +1036,7 @@ export class SqTheme extends LitElement {
       --sq-fg-inverse: #0A1A0A;
     }
 
-    :host([sq-theme="sq-theme"][sq-mode="dark"]) .theme-wrapper > *:nth-child(8n+5),
+    :host([sq-theme="sq-theme"][data-effective-mode="dark"]) .theme-wrapper > *:nth-child(8n+5),
     :host([sq-theme="sq-theme"]) .theme-wrapper[sq-mode="dark"] > *:nth-child(8n+5) {
       --sq-bg-default: #1A1A0A;
       --sq-bg-surface: #2D2D14;
@@ -1041,7 +1047,7 @@ export class SqTheme extends LitElement {
       --sq-fg-inverse: #1A1A0A;
     }
 
-    :host([sq-theme="sq-theme"][sq-mode="dark"]) .theme-wrapper > *:nth-child(8n+6),
+    :host([sq-theme="sq-theme"][data-effective-mode="dark"]) .theme-wrapper > *:nth-child(8n+6),
     :host([sq-theme="sq-theme"]) .theme-wrapper[sq-mode="dark"] > *:nth-child(8n+6) {
       --sq-bg-default: #1A0F18;
       --sq-bg-surface: #2D1B26;
@@ -1052,7 +1058,7 @@ export class SqTheme extends LitElement {
       --sq-fg-inverse: #1A0F18;
     }
 
-    :host([sq-theme="sq-theme"][sq-mode="dark"]) .theme-wrapper > *:nth-child(8n+7),
+    :host([sq-theme="sq-theme"][data-effective-mode="dark"]) .theme-wrapper > *:nth-child(8n+7),
     :host([sq-theme="sq-theme"]) .theme-wrapper[sq-mode="dark"] > *:nth-child(8n+7) {
       --sq-bg-default: #1A0A18;
       --sq-bg-surface: #2D1428;
@@ -1063,7 +1069,7 @@ export class SqTheme extends LitElement {
       --sq-fg-inverse: #1A0A18;
     }
 
-    :host([sq-theme="sq-theme"][sq-mode="dark"]) .theme-wrapper > *:nth-child(8n),
+    :host([sq-theme="sq-theme"][data-effective-mode="dark"]) .theme-wrapper > *:nth-child(8n),
     :host([sq-theme="sq-theme"]) .theme-wrapper[sq-mode="dark"] > *:nth-child(8n) {
       --sq-bg-default: #1A0A16;
       --sq-bg-surface: #2D1424;
@@ -1072,6 +1078,53 @@ export class SqTheme extends LitElement {
       --sq-fg-link: #FFB4E0;
       --sq-fg-link-hover: #C71585;
       --sq-fg-inverse: #1A0A16;
+    }
+
+    /* Nested mode fallbacks keep the nearest light/dark boundary local while
+       allowing the active theme's accent tokens to continue inheriting. */
+    :host([sq-mode="dark"]:not([sq-theme]):not([sq-preset])) .theme-wrapper,
+    :host([data-effective-mode="dark"]:not([sq-mode="dark"])) .theme-wrapper {
+      --sq-bg-gradient: none;
+      --sq-bg-default: #1A0F23;
+      --sq-bg-surface: #2D1B26;
+      --sq-bg-elevated: #3D2834;
+      --sq-bg-inverse: #FFFDF8;
+      --sq-bg-overlay: rgba(10, 10, 30, 0.8);
+      --sq-bg-subtle: #3D2834;
+      --sq-bg-header: #2D1B26;
+      --sq-fg-default: #F8F4FF;
+      --sq-fg-muted: #D3B4D8;
+      --sq-fg-inverse: #FFFFFF;
+      --sq-fg-link: var(--sq-accent-primary);
+      --sq-fg-link-hover: var(--sq-accent-primary-hover);
+      --sq-border-default: #82628B;
+      --sq-border-subtle: rgba(211, 180, 216, 0.25);
+      --sq-border-focus: var(--sq-accent-primary);
+      --sq-color-success: #15803D;
+      --sq-color-warning: #B45309;
+      --sq-color-danger: #B42318;
+      --sq-color-info: #2563EB;
+      background: var(--sq-bg-default);
+    }
+
+    :host([sq-mode="light"]:not([sq-theme]):not([sq-preset])) .theme-wrapper {
+      --sq-bg-gradient: none;
+      --sq-bg-default: #FCF7ED;
+      --sq-bg-surface: #FFFDF8;
+      --sq-bg-elevated: #FFFFFF;
+      --sq-bg-inverse: #370130;
+      --sq-bg-overlay: rgba(55, 1, 48, 0.4);
+      --sq-bg-subtle: #E5E7EB;
+      --sq-bg-header: #F3F4F6;
+      --sq-fg-default: #370130;
+      --sq-fg-muted: #8A3D8F;
+      --sq-fg-inverse: #FFFDF8;
+      --sq-fg-link: var(--sq-accent-primary);
+      --sq-fg-link-hover: var(--sq-accent-primary-hover);
+      --sq-border-default: #AF019A;
+      --sq-border-subtle: rgba(175, 1, 154, 0.2);
+      --sq-border-focus: #AF019A;
+      background: var(--sq-bg-default);
     }
 
     /* ======================================================================
@@ -1134,32 +1187,37 @@ export class SqTheme extends LitElement {
        ====================================================================== */
     :host([sq-preset="vaporwave"]) .theme-wrapper {
       /* Gradient backgrounds */
-      --sq-bg-default: linear-gradient(135deg, #FF6B9D 0%, #C44DFF 50%, #00D4FF 100%);
-      --sq-bg-surface: rgba(255, 255, 255, 0.15);
-      --sq-bg-elevated: rgba(255, 255, 255, 0.25);
+      --sq-bg-gradient: linear-gradient(135deg, #FF6B9D 0%, #C44DFF 50%, #00D4FF 100%);
+      --sq-bg-default: #FFF8FC;
+      --sq-bg-surface: #FFFFFF;
+      --sq-bg-elevated: #FFFFFF;
       --sq-bg-inverse: #1A0A2E;
       --sq-bg-overlay: rgba(26, 10, 46, 0.6);
-      --sq-bg-subtle: rgba(196, 77, 255, 0.2);
-      --sq-bg-header: rgba(255, 107, 157, 0.3);
+      --sq-bg-subtle: #FBE8F2;
+      --sq-bg-header: #F8DFEA;
 
       /* Foreground */
-      --sq-fg-default: #FFFFFF;
-      --sq-fg-muted: #FFB4D0;
-      --sq-fg-inverse: #1A0A2E;
-      --sq-fg-link: #00D4FF;
-      --sq-fg-link-hover: #FF6B9D;
+      --sq-fg-default: #1A0A2E;
+      --sq-fg-muted: #613B57;
+      --sq-fg-inverse: #FFFFFF;
+      --sq-fg-link: #6A0080;
+      --sq-fg-link-hover: #8B174A;
 
       /* Borders */
-      --sq-border-default: rgba(255, 255, 255, 0.3);
-      --sq-border-subtle: rgba(255, 255, 255, 0.15);
-      --sq-border-focus: #00D4FF;
+      --sq-border-default: #9A557A;
+      --sq-border-subtle: #E9C9D8;
+      --sq-border-focus: #6A0080;
 
       /* Accent */
-      --sq-accent-primary: #00D4FF;
-      --sq-accent-primary-hover: #FF6B9D;
-      --sq-accent-primary-active: #C44DFF;
-      --sq-accent-primary-light: rgba(0, 212, 255, 0.2);
-      --sq-accent-primary-light-hover: rgba(0, 212, 255, 0.35);
+      --sq-accent-primary: #6B0085;
+      --sq-accent-primary-hover: #7A174A;
+      --sq-accent-primary-active: #4B0063;
+      --sq-accent-primary-light: rgba(107, 0, 133, 0.1);
+      --sq-accent-primary-light-hover: rgba(107, 0, 133, 0.18);
+      --sq-color-success: #15803D;
+      --sq-color-warning: #B45309;
+      --sq-color-danger: #B42318;
+      --sq-color-info: #2563EB;
 
       /* Square corners */
       --sq-radius-none: 0px;
@@ -1177,30 +1235,31 @@ export class SqTheme extends LitElement {
 
     /* Vaporwave — Dark Mode */
     :host([sq-preset="vaporwave"][sq-mode="dark"]) .theme-wrapper,
-    :host([sq-preset="vaporwave"]) .theme-wrapper[sq-mode="dark"] {
-      --sq-bg-default: linear-gradient(135deg, #2D0A3E 0%, #1A0A2E 50%, #0A1A2E 100%);
-      --sq-bg-surface: rgba(255, 255, 255, 0.08);
-      --sq-bg-elevated: rgba(255, 255, 255, 0.15);
+    :host([sq-preset="vaporwave"][data-effective-mode="dark"]) .theme-wrapper {
+      --sq-bg-gradient: linear-gradient(135deg, #2D0A3E 0%, #1A0A2E 50%, #0A1A2E 100%);
+      --sq-bg-default: #1A0A2E;
+      --sq-bg-surface: #2D1640;
+      --sq-bg-elevated: #3B1C52;
       --sq-bg-inverse: #FF6B9D;
       --sq-bg-overlay: rgba(10, 10, 30, 0.8);
-      --sq-bg-subtle: rgba(196, 77, 255, 0.15);
-      --sq-bg-header: rgba(45, 10, 62, 0.8);
+      --sq-bg-subtle: #351A46;
+      --sq-bg-header: #2D1640;
 
-      --sq-fg-default: #F0ABFC;
-      --sq-fg-muted: #C44DFF;
-      --sq-fg-inverse: #1A0A2E;
-      --sq-fg-link: #00D4FF;
-      --sq-fg-link-hover: #FF6B9D;
+      --sq-fg-default: #F6E8FB;
+      --sq-fg-muted: #D9B6E9;
+      --sq-fg-inverse: #FFFFFF;
+      --sq-fg-link: #E9A8FF;
+      --sq-fg-link-hover: #FFB4D0;
 
-      --sq-border-default: rgba(196, 77, 255, 0.3);
-      --sq-border-subtle: rgba(196, 77, 255, 0.12);
-      --sq-border-focus: #00D4FF;
+      --sq-border-default: #9C70AC;
+      --sq-border-subtle: rgba(217, 182, 233, 0.25);
+      --sq-border-focus: #E9A8FF;
 
-      --sq-accent-primary: #00D4FF;
-      --sq-accent-primary-hover: #FF6B9D;
-      --sq-accent-primary-active: #C44DFF;
-      --sq-accent-primary-light: rgba(0, 212, 255, 0.15);
-      --sq-accent-primary-light-hover: rgba(0, 212, 255, 0.25);
+      --sq-accent-primary: #6B0085;
+      --sq-accent-primary-hover: #7A174A;
+      --sq-accent-primary-active: #4B0063;
+      --sq-accent-primary-light: rgba(233, 168, 255, 0.15);
+      --sq-accent-primary-light-hover: rgba(233, 168, 255, 0.25);
 
       --sq-shadow-sm: 0px 2px 8px 0px rgba(0, 0, 0, 0.5);
       --sq-shadow-md: 0px 12px 32px 0px rgba(0, 0, 0, 0.6);
@@ -1213,32 +1272,37 @@ export class SqTheme extends LitElement {
        ====================================================================== */
     :host([sq-preset="sunset"]) .theme-wrapper {
       /* Gradient backgrounds */
-      --sq-bg-default: linear-gradient(135deg, #FF9A56 0%, #FF6B9D 50%, #C44DFF 100%);
-      --sq-bg-surface: rgba(255, 255, 255, 0.15);
-      --sq-bg-elevated: rgba(255, 255, 255, 0.25);
+      --sq-bg-gradient: linear-gradient(135deg, #FF9A56 0%, #FF6B9D 50%, #C44DFF 100%);
+      --sq-bg-default: #FFF8F4;
+      --sq-bg-surface: #FFFFFF;
+      --sq-bg-elevated: #FFFFFF;
       --sq-bg-inverse: #2D0A1A;
       --sq-bg-overlay: rgba(45, 10, 26, 0.6);
-      --sq-bg-subtle: rgba(255, 154, 86, 0.2);
-      --sq-bg-header: rgba(255, 107, 157, 0.3);
+      --sq-bg-subtle: #FCE8DE;
+      --sq-bg-header: #F9E0D4;
 
       /* Foreground */
-      --sq-fg-default: #FFFFFF;
-      --sq-fg-muted: #FFD4B4;
-      --sq-fg-inverse: #2D0A1A;
-      --sq-fg-link: #FF9A56;
-      --sq-fg-link-hover: #FF6B9D;
+      --sq-fg-default: #2D0A1A;
+      --sq-fg-muted: #704331;
+      --sq-fg-inverse: #FFFFFF;
+      --sq-fg-link: #9A3D00;
+      --sq-fg-link-hover: #8F174E;
 
       /* Borders */
-      --sq-border-default: rgba(255, 255, 255, 0.3);
-      --sq-border-subtle: rgba(255, 255, 255, 0.15);
-      --sq-border-focus: #FF9A56;
+      --sq-border-default: #A95A36;
+      --sq-border-subtle: #EBD0C2;
+      --sq-border-focus: #9A3D00;
 
       /* Accent */
-      --sq-accent-primary: #FF9A56;
-      --sq-accent-primary-hover: #FF6B9D;
-      --sq-accent-primary-active: #C44DFF;
-      --sq-accent-primary-light: rgba(255, 154, 86, 0.2);
-      --sq-accent-primary-light-hover: rgba(255, 154, 86, 0.35);
+      --sq-accent-primary: #9A3D00;
+      --sq-accent-primary-hover: #8F174E;
+      --sq-accent-primary-active: #6E2F00;
+      --sq-accent-primary-light: rgba(154, 61, 0, 0.1);
+      --sq-accent-primary-light-hover: rgba(154, 61, 0, 0.18);
+      --sq-color-success: #15803D;
+      --sq-color-warning: #B45309;
+      --sq-color-danger: #B42318;
+      --sq-color-info: #2563EB;
 
       /* Soft corners */
       --sq-radius-none: 0px;
@@ -1256,30 +1320,31 @@ export class SqTheme extends LitElement {
 
     /* Sunset — Dark Mode */
     :host([sq-preset="sunset"][sq-mode="dark"]) .theme-wrapper,
-    :host([sq-preset="sunset"]) .theme-wrapper[sq-mode="dark"] {
-      --sq-bg-default: linear-gradient(135deg, #2D0A1A 0%, #1A0A2E 50%, #0A0A2E 100%);
-      --sq-bg-surface: rgba(255, 255, 255, 0.08);
-      --sq-bg-elevated: rgba(255, 255, 255, 0.15);
+    :host([sq-preset="sunset"][data-effective-mode="dark"]) .theme-wrapper {
+      --sq-bg-gradient: linear-gradient(135deg, #2D0A1A 0%, #1A0A2E 50%, #0A0A2E 100%);
+      --sq-bg-default: #2D0A1A;
+      --sq-bg-surface: #45142B;
+      --sq-bg-elevated: #5A1D37;
       --sq-bg-inverse: #FF9A56;
       --sq-bg-overlay: rgba(10, 10, 30, 0.8);
-      --sq-bg-subtle: rgba(255, 154, 86, 0.15);
-      --sq-bg-header: rgba(45, 10, 26, 0.8);
+      --sq-bg-subtle: #521A34;
+      --sq-bg-header: #45142B;
 
-      --sq-fg-default: #FFD4B4;
-      --sq-fg-muted: #FF9A56;
-      --sq-fg-inverse: #2D0A1A;
-      --sq-fg-link: #FF9A56;
-      --sq-fg-link-hover: #FF6B9D;
+      --sq-fg-default: #FFE8D6;
+      --sq-fg-muted: #F5B58D;
+      --sq-fg-inverse: #FFFFFF;
+      --sq-fg-link: #FFB578;
+      --sq-fg-link-hover: #FF9FC3;
 
-      --sq-border-default: rgba(255, 154, 86, 0.3);
-      --sq-border-subtle: rgba(255, 154, 86, 0.12);
-      --sq-border-focus: #FF9A56;
+      --sq-border-default: #B97058;
+      --sq-border-subtle: rgba(245, 181, 141, 0.25);
+      --sq-border-focus: #FFB578;
 
-      --sq-accent-primary: #FF9A56;
-      --sq-accent-primary-hover: #FF6B9D;
-      --sq-accent-primary-active: #C44DFF;
-      --sq-accent-primary-light: rgba(255, 154, 86, 0.15);
-      --sq-accent-primary-light-hover: rgba(255, 154, 86, 0.25);
+      --sq-accent-primary: #9A3D00;
+      --sq-accent-primary-hover: #8F174E;
+      --sq-accent-primary-active: #6E2F00;
+      --sq-accent-primary-light: rgba(255, 181, 120, 0.15);
+      --sq-accent-primary-light-hover: rgba(255, 181, 120, 0.25);
 
       --sq-shadow-sm: 0px 2px 8px 0px rgba(0, 0, 0, 0.5);
       --sq-shadow-md: 0px 12px 32px 0px rgba(0, 0, 0, 0.6);
@@ -1292,32 +1357,37 @@ export class SqTheme extends LitElement {
        ====================================================================== */
     :host([sq-preset="ocean"]) .theme-wrapper {
       /* Gradient backgrounds */
-      --sq-bg-default: linear-gradient(135deg, #0077B6 0%, #00B4D8 50%, #00D4A0 100%);
-      --sq-bg-surface: rgba(255, 255, 255, 0.15);
-      --sq-bg-elevated: rgba(255, 255, 255, 0.25);
+      --sq-bg-gradient: linear-gradient(135deg, #0077B6 0%, #00B4D8 50%, #00D4A0 100%);
+      --sq-bg-default: #F3FBFF;
+      --sq-bg-surface: #FFFFFF;
+      --sq-bg-elevated: #FFFFFF;
       --sq-bg-inverse: #0A1A2E;
       --sq-bg-overlay: rgba(10, 26, 46, 0.6);
-      --sq-bg-subtle: rgba(0, 180, 216, 0.2);
-      --sq-bg-header: rgba(0, 119, 182, 0.3);
+      --sq-bg-subtle: #E3F4F8;
+      --sq-bg-header: #DDF2F8;
 
       /* Foreground */
-      --sq-fg-default: #FFFFFF;
-      --sq-fg-muted: #B4E0FF;
-      --sq-fg-inverse: #0A1A2E;
-      --sq-fg-link: #00D4A0;
-      --sq-fg-link-hover: #00B4D8;
+      --sq-fg-default: #0A1A2E;
+      --sq-fg-muted: #31556A;
+      --sq-fg-inverse: #FFFFFF;
+      --sq-fg-link: #006D8F;
+      --sq-fg-link-hover: #005B76;
 
       /* Borders */
-      --sq-border-default: rgba(255, 255, 255, 0.3);
-      --sq-border-subtle: rgba(255, 255, 255, 0.15);
-      --sq-border-focus: #00D4A0;
+      --sq-border-default: #4B8292;
+      --sq-border-subtle: #C4E0E7;
+      --sq-border-focus: #006D8F;
 
       /* Accent */
-      --sq-accent-primary: #00D4A0;
-      --sq-accent-primary-hover: #00B4D8;
-      --sq-accent-primary-active: #0077B6;
-      --sq-accent-primary-light: rgba(0, 212, 160, 0.2);
-      --sq-accent-primary-light-hover: rgba(0, 212, 160, 0.35);
+      --sq-accent-primary: #00745C;
+      --sq-accent-primary-hover: #006D8F;
+      --sq-accent-primary-active: #00503D;
+      --sq-accent-primary-light: rgba(0, 116, 92, 0.1);
+      --sq-accent-primary-light-hover: rgba(0, 116, 92, 0.18);
+      --sq-color-success: #15803D;
+      --sq-color-warning: #B45309;
+      --sq-color-danger: #B42318;
+      --sq-color-info: #2563EB;
 
       /* Soft corners */
       --sq-radius-none: 0px;
@@ -1335,36 +1405,97 @@ export class SqTheme extends LitElement {
 
     /* Ocean — Dark Mode */
     :host([sq-preset="ocean"][sq-mode="dark"]) .theme-wrapper,
-    :host([sq-preset="ocean"]) .theme-wrapper[sq-mode="dark"] {
-      --sq-bg-default: linear-gradient(135deg, #0A1A2E 0%, #0A2A3E 50%, #0A1A2E 100%);
-      --sq-bg-surface: rgba(255, 255, 255, 0.08);
-      --sq-bg-elevated: rgba(255, 255, 255, 0.15);
+    :host([sq-preset="ocean"][data-effective-mode="dark"]) .theme-wrapper {
+      --sq-bg-gradient: linear-gradient(135deg, #0A1A2E 0%, #0A2A3E 50%, #0A1A2E 100%);
+      --sq-bg-default: #0A1A2E;
+      --sq-bg-surface: #102E43;
+      --sq-bg-elevated: #173C51;
       --sq-bg-inverse: #00D4A0;
       --sq-bg-overlay: rgba(10, 10, 30, 0.8);
-      --sq-bg-subtle: rgba(0, 180, 216, 0.15);
-      --sq-bg-header: rgba(10, 26, 46, 0.8);
+      --sq-bg-subtle: #16384B;
+      --sq-bg-header: #102E43;
 
-      --sq-fg-default: #90E0EF;
-      --sq-fg-muted: #00B4D8;
-      --sq-fg-inverse: #0A1A2E;
-      --sq-fg-link: #00D4A0;
-      --sq-fg-link-hover: #00B4D8;
+      --sq-fg-default: #DDF7FF;
+      --sq-fg-muted: #94D9EA;
+      --sq-fg-inverse: #FFFFFF;
+      --sq-fg-link: #90E0EF;
+      --sq-fg-link-hover: #B8EEFA;
 
-      --sq-border-default: rgba(0, 180, 216, 0.3);
-      --sq-border-subtle: rgba(0, 180, 216, 0.12);
-      --sq-border-focus: #00D4A0;
+      --sq-border-default: #4A9BB0;
+      --sq-border-subtle: rgba(148, 217, 234, 0.25);
+      --sq-border-focus: #90E0EF;
 
-      --sq-accent-primary: #00D4A0;
-      --sq-accent-primary-hover: #00B4D8;
-      --sq-accent-primary-active: #0077B6;
-      --sq-accent-primary-light: rgba(0, 212, 160, 0.15);
-      --sq-accent-primary-light-hover: rgba(0, 212, 160, 0.25);
+      --sq-accent-primary: #00745C;
+      --sq-accent-primary-hover: #006D8F;
+      --sq-accent-primary-active: #00503D;
+      --sq-accent-primary-light: rgba(144, 224, 239, 0.15);
+      --sq-accent-primary-light-hover: rgba(144, 224, 239, 0.25);
 
       --sq-shadow-sm: 0px 2px 8px 0px rgba(0, 0, 0, 0.5);
       --sq-shadow-md: 0px 12px 32px 0px rgba(0, 0, 0, 0.6);
       --sq-shadow-lg: 0px 24px 64px 0px rgba(0, 0, 0, 0.7);
     }
+
+    /* Explicit modifiers win over every named theme and preset, including dark variants. */
+    :host([sq-shape="round"]) .theme-wrapper.theme-wrapper {
+      --sq-radius-none: 0px;
+      --sq-radius-sm: 4px;
+      --sq-radius-md: 8px;
+      --sq-radius-lg: 12px;
+      --sq-radius-xl: 16px;
+      --sq-radius-full: 9999px;
+    }
+
+    :host([sq-shape="soft"]) .theme-wrapper.theme-wrapper {
+      --sq-radius-none: 0px;
+      --sq-radius-sm: 2px;
+      --sq-radius-md: 4px;
+      --sq-radius-lg: 6px;
+      --sq-radius-xl: 8px;
+      --sq-radius-full: 9999px;
+    }
+
+    :host([sq-shape="square"]) .theme-wrapper.theme-wrapper {
+      --sq-radius-none: 0px;
+      --sq-radius-sm: 0px;
+      --sq-radius-md: 0px;
+      --sq-radius-lg: 0px;
+      --sq-radius-xl: 0px;
+      --sq-radius-full: 0px;
+    }
+
+    :host([sq-shadow="flat"]) .theme-wrapper.theme-wrapper {
+      --sq-shadow-sm: none;
+      --sq-shadow-md: none;
+      --sq-shadow-lg: none;
+    }
+
+    :host([sq-shadow="normal"]) .theme-wrapper.theme-wrapper {
+      --sq-shadow-sm: 0px 1px 2px 0px rgba(0, 0, 0, 0.08);
+      --sq-shadow-md: 0px 8px 20px 0px rgba(0, 0, 0, 0.1);
+      --sq-shadow-lg: 0px 16px 40px 0px rgba(0, 0, 0, 0.12);
+    }
+
+    :host([sq-shadow="normal"][data-effective-mode="dark"]) .theme-wrapper.theme-wrapper {
+      --sq-shadow-sm: 0px 1px 2px 0px rgba(0, 0, 0, 0.4);
+      --sq-shadow-md: 0px 8px 20px 0px rgba(0, 0, 0, 0.5);
+      --sq-shadow-lg: 0px 16px 40px 0px rgba(0, 0, 0, 0.6);
+    }
+
+    :host([sq-shadow="deep"]) .theme-wrapper.theme-wrapper {
+      --sq-shadow-sm: 0px 2px 8px 0px rgba(0, 0, 0, 0.15);
+      --sq-shadow-md: 0px 12px 32px 0px rgba(0, 0, 0, 0.2);
+      --sq-shadow-lg: 0px 24px 64px 0px rgba(0, 0, 0, 0.25);
+    }
+
+    :host([sq-shadow="deep"][data-effective-mode="dark"]) .theme-wrapper.theme-wrapper {
+      --sq-shadow-sm: 0px 2px 8px 0px rgba(0, 0, 0, 0.5);
+      --sq-shadow-md: 0px 12px 32px 0px rgba(0, 0, 0, 0.6);
+      --sq-shadow-lg: 0px 24px 64px 0px rgba(0, 0, 0, 0.7);
+    }
   `;
+
+  #modeObserver: MutationObserver | undefined;
 
   /** The name of the theme to apply (e.g. "blue", "red", "rainbow", "sq-theme"). */
   @property({ type: String, attribute: 'sq-theme' }) sqTheme = '';
@@ -1377,6 +1508,36 @@ export class SqTheme extends LitElement {
 
   /** Named preset that bundles colors, shape, and shadow. Values: "vaporwave", "sunset", "ocean". */
   @property({ type: String, attribute: 'sq-preset' }) sqPreset = '';
+
+  override connectedCallback() {
+    super.connectedCallback();
+    this.#syncEffectiveMode();
+
+    this.#modeObserver = new MutationObserver(() => this.#syncEffectiveMode());
+    this.#modeObserver.observe(this, { attributes: true, attributeFilter: ['sq-mode'] });
+    const ancestor = this.parentElement?.closest('sq-theme');
+    if (ancestor) {
+      this.#modeObserver.observe(ancestor, { attributes: true, attributeFilter: ['data-effective-mode'] });
+    }
+  }
+
+  override disconnectedCallback() {
+    this.#modeObserver?.disconnect();
+    this.#modeObserver = undefined;
+    super.disconnectedCallback();
+  }
+
+  #syncEffectiveMode() {
+    const explicitMode = this.getAttribute('sq-mode');
+    const ancestorMode = this.parentElement?.closest('sq-theme')?.getAttribute('data-effective-mode');
+    const mode = explicitMode === 'dark' || explicitMode === 'light'
+      ? explicitMode
+      : ancestorMode === 'dark' ? 'dark' : 'light';
+
+    if (this.getAttribute('data-effective-mode') !== mode) {
+      this.setAttribute('data-effective-mode', mode);
+    }
+  }
 
   override render() {
     return html`<div class="theme-wrapper"><slot></slot></div>`;

@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test';
 // sq-card tests
 test.describe('sq-card', () => {
   test.beforeEach(async ({ page }) => {
+    await page.goto('/');
     await page.setContent(`
       <link rel="stylesheet" href="/src/tokens/tokens.css">
       <script type="module">
@@ -333,10 +334,12 @@ test.describe('sq-masonry', () => {
 // sq-theme tests
 test.describe('sq-theme', () => {
   test.beforeEach(async ({ page }) => {
+    await page.goto('/');
     await page.setContent(`
       <link rel="stylesheet" href="/src/tokens/tokens.css">
       <script type="module">
         import '/src/components/layout/sq-theme.js';
+        import '/src/components/interactive/sq-button.js';
       </script>
       <div id="container"></div>
     `);
@@ -361,5 +364,143 @@ test.describe('sq-theme', () => {
 
     const theme = page.locator('sq-theme');
     await expect(theme).toHaveAttribute('sq-theme', 'blue');
+  });
+
+  test('explicit modifiers override preset defaults', async ({ page }) => {
+    await page.locator('#container').evaluate(el => {
+      el.innerHTML = '<sq-theme sq-preset="vaporwave" sq-shape="soft" sq-shadow="flat"><p>Content</p></sq-theme>';
+    });
+    await page.locator('sq-theme').evaluate(el => (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete);
+
+    const values = await page.locator('sq-theme').evaluate(el => {
+      const wrapper = el.shadowRoot!.querySelector('.theme-wrapper')!;
+      const styles = getComputedStyle(wrapper);
+      return {
+        radius: styles.getPropertyValue('--sq-radius-md').trim(),
+        shadow: styles.getPropertyValue('--sq-shadow-md').trim(),
+      };
+    });
+
+    expect(values.radius).toBe('4px');
+    expect(values.shadow).toBe('none');
+  });
+
+  test('renders preset gradients without using them as color tokens', async ({ page }) => {
+    await page.locator('#container').evaluate(el => {
+      el.innerHTML = '<sq-theme sq-preset="vaporwave"><p>Gradient surface</p></sq-theme>';
+    });
+    await page.locator('sq-theme').evaluate(el => (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete);
+
+    const values = await page.locator('sq-theme').evaluate(el => {
+      const wrapper = el.shadowRoot!.querySelector('.theme-wrapper')!;
+      const styles = getComputedStyle(wrapper);
+      return {
+        gradient: styles.backgroundImage,
+        backgroundToken: styles.getPropertyValue('--sq-bg-default').trim(),
+      };
+    });
+
+    expect(values.gradient).toContain('linear-gradient');
+    expect(values.backgroundToken).not.toContain('linear-gradient');
+  });
+
+  test('nested presets inherit dark mode and honor explicit light boundaries', async ({ page }) => {
+    await page.locator('#container').evaluate(el => {
+      el.innerHTML = `
+        <sq-theme sq-preset="vaporwave" sq-mode="dark">
+          <sq-theme id="inherited" sq-preset="ocean"><p>Inherited dark</p></sq-theme>
+          <sq-theme id="light" sq-preset="ocean" sq-mode="light"><p>Explicit light</p></sq-theme>
+          <sq-theme id="rainbow" sq-theme="sq-theme"><div id="rainbow-child">Inherited rainbow</div></sq-theme>
+        </sq-theme>`;
+    });
+    await page.locator('sq-theme').evaluateAll(elements => Promise.all(elements.map(el => (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete)));
+
+    const modes = await page.evaluate(() => {
+      const read = (id: string) => {
+        const theme = document.getElementById(id)!;
+        const wrapper = theme.shadowRoot!.querySelector('.theme-wrapper')!;
+        return {
+          mode: theme.getAttribute('data-effective-mode'),
+          background: getComputedStyle(wrapper).getPropertyValue('--sq-bg-default').trim(),
+        };
+      };
+      const rainbowChild = document.getElementById('rainbow-child')!;
+      return {
+        inherited: read('inherited'),
+        light: read('light'),
+        rainbowMode: document.getElementById('rainbow')!.getAttribute('data-effective-mode'),
+        rainbowBackground: getComputedStyle(rainbowChild).getPropertyValue('--sq-bg-default').trim(),
+      };
+    });
+
+    expect(modes.inherited.mode).toBe('dark');
+    expect(modes.inherited.background).toBe('#0A1A2E');
+    expect(modes.light.mode).toBe('light');
+    expect(modes.light.background).toBe('#F3FBFF');
+    expect(modes.rainbowMode).toBe('dark');
+    expect(modes.rainbowBackground).toBe('#1A0F0F');
+
+    await page.locator('#container > sq-theme').evaluate(el => el.setAttribute('sq-mode', 'light'));
+    await page.waitForFunction(() => document.getElementById('inherited')?.getAttribute('data-effective-mode') === 'light');
+    await expect.poll(() => page.locator('#rainbow-child').evaluate(el => getComputedStyle(el).getPropertyValue('--sq-bg-default').trim())).toBe('#FFF8FC');
+    await expect.poll(() => page.locator('#inherited').evaluate(el => {
+      const wrapper = el.shadowRoot!.querySelector('.theme-wrapper')!;
+      return getComputedStyle(wrapper).getPropertyValue('--sq-bg-default').trim();
+    })).toBe('#F3FBFF');
+
+    await page.locator('#container > sq-theme').evaluate(el => el.setAttribute('sq-mode', 'dark'));
+    await page.waitForFunction(() => document.getElementById('inherited')?.getAttribute('data-effective-mode') === 'dark');
+    await expect.poll(() => page.locator('#rainbow-child').evaluate(el => getComputedStyle(el).getPropertyValue('--sq-bg-default').trim())).toBe('#1A0F0F');
+    await expect.poll(() => page.locator('#inherited').evaluate(el => {
+      const wrapper = el.shadowRoot!.querySelector('.theme-wrapper')!;
+      return getComputedStyle(wrapper).getPropertyValue('--sq-bg-default').trim();
+    })).toBe('#0A1A2E');
+  });
+
+  test('preset text and button states maintain WCAG AA contrast', async ({ page }) => {
+    const failures = await page.evaluate(async () => {
+      const container = document.getElementById('container')!;
+      container.innerHTML = ['vaporwave', 'sunset', 'ocean'].flatMap(preset => ['light', 'dark'].map(mode => `
+        <sq-theme sq-preset="${preset}" sq-mode="${mode}">
+          <div class="surface" style="background:var(--sq-bg-surface);color:var(--sq-fg-default)">Text</div>
+          <sq-button variant="primary">Primary</sq-button>
+          <sq-button variant="danger">Danger</sq-button>
+          <sq-button variant="success">Success</sq-button>
+          <sq-button variant="warning">Warning</sq-button>
+          <sq-button variant="info">Info</sq-button>
+        </sq-theme>`)).join('');
+      await Promise.all(Array.from(container.querySelectorAll('sq-theme, sq-button'), el => (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete));
+
+      const luminance = (color: string) => {
+        const values = color.match(/[\d.]+/g)!.slice(0, 3).map(Number).map(value => {
+          const channel = value / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
+      };
+      const contrast = (foreground: string, background: string) => {
+        const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+        return (values[0] + 0.05) / (values[1] + 0.05);
+      };
+
+      const failures: string[] = [];
+      for (const theme of container.querySelectorAll('sq-theme')) {
+        const preset = `${theme.getAttribute('sq-preset')} ${theme.getAttribute('sq-mode')}`;
+        const surface = theme.querySelector('.surface')!;
+        const surfaceStyles = getComputedStyle(surface);
+        const surfaceContrast = contrast(surfaceStyles.color, surfaceStyles.backgroundColor);
+        if (surfaceContrast < 4.5) failures.push(`${preset} body text: ${surfaceContrast.toFixed(2)}:1`);
+
+        for (const button of theme.querySelectorAll('sq-button')) {
+          const nativeButton = button.shadowRoot!.querySelector('button')!;
+          const styles = getComputedStyle(nativeButton);
+          const ratio = contrast(styles.color, styles.backgroundColor);
+          if (ratio < 4.5) failures.push(`${preset} ${button.getAttribute('variant')} button: ${ratio.toFixed(2)}:1`);
+        }
+      }
+      return failures;
+    });
+
+    expect(failures).toEqual([]);
   });
 });
