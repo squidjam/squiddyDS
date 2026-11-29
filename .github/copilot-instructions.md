@@ -18,6 +18,7 @@ GitHub custom agent profiles live in `.github/agents/` and delegate to the canon
 
 ## Workflows
 
+- [CI](workflows/ci.yml) runs dependency installation, the production build, and the Chromium Playwright suite on pull requests and pushes to `main`.
 - [OSV-Scanner](workflows/osv-scanner.yml) runs weekly, on pushes to `main`, and by manual dispatch.
 
 ## Keeping agent guidance in sync

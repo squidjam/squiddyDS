@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "description": "Squiddy Design System — Web Components for modern web applications",
   "license": "MIT",
+  "files": [
+    "dist",
+    "src/tokens/tokens.css"
+  ],
   "main": "dist/squiddy-ds.js",
   "module": "dist/squiddy-ds.js",
   "types": "dist/index.d.ts",
@@ -357,7 +361,8 @@
     "build-storybook": "storybook build",
     "test-server": "vite --port 3000",
     "test": "playwright test",
-    "test:ui": "playwright test --ui"
+    "test:ui": "playwright test --ui",
+    "prepare": "npm run build"
   },
   "keywords": [
     "web-components",

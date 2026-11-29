@@ -21,7 +21,7 @@ export default defineConfig({
 
   webServer: {
     command: 'npx vite --port 3000 --strictPort',
-    url: 'http://localhost:3000',
+    url: 'http://localhost:3000/src/tokens/tokens.css',
     reuseExistingServer: true,
     timeout: 90000,
   },

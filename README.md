@@ -89,17 +89,26 @@ This design system provides web component wrappers and styled variants for **150
 
 ### Installation
 
+Until the package is published to npm, install it directly from GitHub:
+
 ```bash
-npm install squiddyds
+npm install github:squidjam/squiddyDS
 ```
+
+The GitHub dependency runs the package's `prepare` script to build its distribution files during installation.
 
 ### Usage
 
-```html
-<!-- Import the design system -->
-<script type="module" src="squiddyds/dist/squiddy-ds.js"></script>
+In your application's JavaScript entry point (with a bundler):
 
-<!-- Use components -->
+```js
+import 'squiddyds/tokens.css';
+import 'squiddyds';
+```
+
+Then use components in your HTML:
+
+```html
 <sq-button variant="primary">Click me</sq-button>
 <sq-input label="Name" placeholder="Enter your name"></sq-input>
 <sq-card variant="elevated">
