@@ -187,8 +187,9 @@ export class SqButton extends LitElement {
 
     /* ---- Sizes ---- */
     button[size="sm"] {
-      height: 36px;
-      min-width: 36px;
+      height: 44px;
+      min-height: 44px;
+      min-width: 44px;
       padding: 0 var(--sq-space-3);
       font-size: var(--sq-text-xs);
       gap: var(--sq-space-1);
@@ -239,25 +240,48 @@ export class SqButton extends LitElement {
 
   #timeoutId: ReturnType<typeof setTimeout> | null = null;
 
+  override connectedCallback() {
+    super.connectedCallback();
+    this.updateComplete.then(() => {
+      if (this.isConnected) {
+        this.#updateLoadingTimeout();
+      }
+    });
+  }
+
   override updated(changed: Map<string, unknown>) {
     super.updated(changed);
 
-    // Manage loading timeout
-    if (this.loading && !this.disabled && this.loadingTimeout > 0) {
-      this.#timeoutId = setTimeout(() => {
-        this.dispatchEvent(new CustomEvent('loading-timeout', { bubbles: true }));
-        this.loading = false;
-        this.disabled = true;
-      }, this.loadingTimeout);
-    } else if (this.#timeoutId) {
-      clearTimeout(this.#timeoutId);
-      this.#timeoutId = null;
+    if (changed.has('loading') || changed.has('disabled') || changed.has('loadingTimeout')) {
+      this.#updateLoadingTimeout();
     }
   }
 
   override disconnectedCallback() {
+    this.#clearLoadingTimeout();
     super.disconnectedCallback();
-    if (this.#timeoutId) {
+  }
+
+  #updateLoadingTimeout() {
+    this.#clearLoadingTimeout();
+    if (!this.isConnected || !this.loading || this.disabled || !Number.isFinite(this.loadingTimeout) || this.loadingTimeout <= 0) {
+      return;
+    }
+
+    this.#timeoutId = setTimeout(() => {
+      this.#timeoutId = null;
+      if (!this.isConnected || !this.loading || this.disabled) {
+        return;
+      }
+
+      this.dispatchEvent(new CustomEvent('loading-timeout', { bubbles: true }));
+      this.loading = false;
+      this.disabled = true;
+    }, this.loadingTimeout);
+  }
+
+  #clearLoadingTimeout() {
+    if (this.#timeoutId !== null) {
       clearTimeout(this.#timeoutId);
       this.#timeoutId = null;
     }

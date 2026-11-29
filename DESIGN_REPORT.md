@@ -134,7 +134,7 @@ No findings.
 - **Reduced motion** ✅
 - **Focus outline contrast** at 5.97:1 ✅
 - **Non-color disabled indicator**: Strikethrough text-decoration and `title` attribute on disabled buttons ✅
-- **Touch targets**: Small button meets 36×36px WCAG AAA recommendation ✅
+- **Touch targets**: Small button has a minimum 44×44px target, meeting the WCAG AAA target-size recommendation ✅
 
 ### Findings
 
