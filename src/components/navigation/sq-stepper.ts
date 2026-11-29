@@ -192,7 +192,7 @@ export class SqStepper extends LitElement {
               @click=${() => this._onStepClick(index)}
               role="tab"
               aria-selected=${status === 'active'}
-              aria-disabled=${status === 'upcoming'}
+              aria-disabled=${!this.clickable && status === 'upcoming'}
             >
               ${showVerticalConnector ? html`
                 <div class="step-connector ${connectorCompleted ? 'completed' : ''}" role="presentation"></div>

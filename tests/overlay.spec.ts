@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+});
+
 // sq-tooltip tests
 test.describe('sq-tooltip', () => {
   test.beforeEach(async ({ page }) => {
@@ -146,7 +150,9 @@ test.describe('sq-dialog', () => {
     await page.waitForTimeout(100);
 
     const dialog = page.locator('sq-dialog');
-    await expect(dialog).toBeVisible();
+    await dialog.evaluate(element => (element as HTMLElement & { show: () => void }).show());
+    await expect(page.getByRole('dialog', { name: 'Dialog Title' })).toBeVisible();
+    await expect(dialog).toHaveAttribute('open', '');
   });
 
   test('opens when open property is set', async ({ page }) => {
@@ -187,8 +193,8 @@ test.describe('sq-drawer', () => {
     const positions = ['left', 'right', 'top', 'bottom'];
     
     for (const position of positions) {
-      await page.locator('#container').evaluate((p) => {
-        document.querySelector('#container')!.innerHTML = `<sq-drawer position="${p}" title="Drawer"><p>Content</p></sq-drawer>`;
+      await page.locator('#container').evaluate((container, value) => {
+        container.innerHTML = `<sq-drawer position="${value}" title="Drawer"><p>Content</p></sq-drawer>`;
       }, position);
       await page.waitForTimeout(100);
 

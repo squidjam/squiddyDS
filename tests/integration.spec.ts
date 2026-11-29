@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+});
+
 test.describe('Integration Tests', () => {
   test.beforeEach(async ({ page }) => {
     await page.setContent(`
@@ -23,7 +27,8 @@ test.describe('Integration Tests', () => {
         import '/src/components/navigation/sq-menu.js';
         import '/src/components/navigation/sq-menu-item.js';
         import '/src/components/navigation/sq-breadcrumb.js';
-        import '/src/components/navigation/sq-pagination.js';
+        import '/src/components/data-display/sq-pagination.js';
+        import '/src/components/semantic/sq-nav.js';
         import '/src/components/layout/sq-card.js';
         import '/src/components/layout/sq-grid.js';
         import '/src/components/layout/sq-flex.js';
@@ -159,7 +164,7 @@ test.describe('Integration Tests', () => {
     });
     await page.waitForTimeout(200);
 
-    const table = page.locator('sq-table');
+    const table = page.locator('table[sq-table]');
     await expect(table).toBeVisible();
 
     const ths = page.locator('sq-th');
@@ -179,11 +184,11 @@ test.describe('Integration Tests', () => {
     await page.locator('#container').evaluate(el => {
       el.innerHTML = `
         <sq-header>
-          <sq-nav>
+          <sq-nav slot="default">
             <sq-breadcrumb>
-              <sq-menu-item>Home</sq-menu-item>
-              <sq-menu-item>Products</sq-menu-item>
-              <sq-menu-item>Details</sq-menu-item>
+              <a href="/">Home</a>
+              <a href="/products">Products</a>
+              <a href="/products/details" aria-current="page">Details</a>
             </sq-breadcrumb>
           </sq-nav>
         </sq-header>

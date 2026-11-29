@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+});
+
 // sq-tag tests
 test.describe('sq-tag', () => {
   test.beforeEach(async ({ page }) => {
@@ -28,8 +32,8 @@ test.describe('sq-tag', () => {
     const variants = ['default', 'primary', 'success', 'warning', 'error', 'info'];
     
     for (const variant of variants) {
-      await page.locator('#container').evaluate((v) => {
-        document.querySelector('#container')!.innerHTML = `<sq-tag variant="${v}" label="${v}"></sq-tag>`;
+      await page.locator('#container').evaluate((container, value) => {
+        container.innerHTML = `<sq-tag variant="${value}" label="${value}"></sq-tag>`;
       }, variant);
       await page.waitForTimeout(100);
 
@@ -43,8 +47,8 @@ test.describe('sq-tag', () => {
     const sizes = ['sm', 'md', 'lg'];
     
     for (const size of sizes) {
-      await page.locator('#container').evaluate((s) => {
-        document.querySelector('#container')!.innerHTML = `<sq-tag size="${s}" label="${s}"></sq-tag>`;
+      await page.locator('#container').evaluate((container, value) => {
+        container.innerHTML = `<sq-tag size="${value}" label="${value}"></sq-tag>`;
       }, size);
       await page.waitForTimeout(100);
 

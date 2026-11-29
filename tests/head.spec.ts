@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+});
+
 // sq-head-elements tests
 test.describe('sq-head-elements', () => {
   test.beforeEach(async ({ page }) => {

@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+});
+
 // sq-tabs tests
 test.describe('sq-tabs', () => {
   test.beforeEach(async ({ page }) => {
@@ -81,15 +85,20 @@ test.describe('sq-tabs', () => {
         <sq-tabs>
           <sq-tab label="Tab 1"></sq-tab>
           <sq-tab label="Tab 2"></sq-tab>
+          <sq-tab-panel slot="panel">Panel 1 Content</sq-tab-panel>
+          <sq-tab-panel slot="panel">Panel 2 Content</sq-tab-panel>
         </sq-tabs>
-        <sq-tab-panel>Panel 1 Content</sq-tab-panel>
-        <sq-tab-panel>Panel 2 Content</sq-tab-panel>
       `;
     });
     await page.waitForTimeout(200);
 
     const firstPanel = page.locator('sq-tab-panel').first();
+    const secondPanel = page.locator('sq-tab-panel').nth(1);
     await expect(firstPanel).toBeVisible();
+    await expect(secondPanel).toBeHidden();
+    await page.locator('sq-tab').nth(1).click();
+    await expect(firstPanel).toBeHidden();
+    await expect(secondPanel).toBeVisible();
   });
 });
 
@@ -308,32 +317,50 @@ test.describe('sq-stepper', () => {
 
   test('renders stepper with steps', async ({ page }) => {
     await page.locator('#container').evaluate(el => {
-      el.innerHTML = '<sq-stepper current-step="1"></sq-stepper>';
+      el.innerHTML = '<sq-stepper></sq-stepper>';
     });
-    await page.waitForTimeout(100);
 
     const stepper = page.locator('sq-stepper');
+    await stepper.evaluate(el => Object.assign(el, {
+      currentStep: 1,
+      steps: [{ label: 'Account' }, { label: 'Profile' }, { label: 'Complete' }],
+    }));
     await expect(stepper).toBeVisible();
+    await expect(stepper.locator('.step')).toHaveCount(3);
+    await expect(stepper.locator('.step').nth(1)).toHaveAttribute('aria-selected', 'true');
   });
 
   test('supports vertical orientation', async ({ page }) => {
     await page.locator('#container').evaluate(el => {
       el.innerHTML = '<sq-stepper orientation="vertical"></sq-stepper>';
     });
-    await page.waitForTimeout(100);
 
     const stepper = page.locator('sq-stepper');
+    await stepper.evaluate(el => Object.assign(el, {
+      orientation: 'vertical',
+      steps: [{ label: 'Account' }, { label: 'Profile' }, { label: 'Complete' }],
+    }));
     await expect(stepper).toBeVisible();
+    await expect(stepper.locator('.step')).toHaveCount(3);
+    await expect(stepper).toHaveAttribute('orientation', 'vertical');
   });
 
   test('clickable steps allow navigation', async ({ page }) => {
     await page.locator('#container').evaluate(el => {
-      el.innerHTML = '<sq-stepper clickable></sq-stepper>';
+      el.innerHTML = '<sq-stepper></sq-stepper>';
     });
-    await page.waitForTimeout(100);
 
     const stepper = page.locator('sq-stepper');
+    await stepper.evaluate(el => Object.assign(el, {
+      clickable: true,
+      steps: [{ label: 'Account' }, { label: 'Profile' }, { label: 'Complete' }],
+    }));
     await expect(stepper).toBeVisible();
+    const profileStep = stepper.locator('.step').nth(1);
+    await expect(profileStep).toHaveAttribute('aria-disabled', 'false');
+    await profileStep.click();
+    await expect(stepper).toHaveJSProperty('currentStep', 1);
+    await expect(profileStep).toHaveAttribute('aria-selected', 'true');
   });
 });
 
@@ -343,7 +370,7 @@ test.describe('sq-pagination', () => {
     await page.setContent(`
       <link rel="stylesheet" href="/src/tokens/tokens.css">
       <script type="module">
-        import '/src/components/navigation/sq-pagination.js';
+        import '/src/components/data-display/sq-pagination.js';
       </script>
       <div id="container"></div>
     `);
@@ -378,6 +405,8 @@ test.describe('sq-pagination', () => {
 
     const pagination = page.locator('sq-pagination');
     await expect(pagination).toBeVisible();
+    await pagination.getByRole('button', { name: 'Next page' }).click();
+    await expect(pagination).toHaveJSProperty('page', 2);
   });
 });
 

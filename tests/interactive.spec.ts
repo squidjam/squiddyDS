@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+});
+
 // sq-button tests
 test.describe('sq-button', () => {
   test.beforeEach(async ({ page }) => {
@@ -23,16 +27,15 @@ test.describe('sq-button', () => {
     await expect(button).toBeVisible();
     
     const innerButton = button.locator('button');
-    await expect(innerButton).toBeVisible();
-    await expect(innerButton).toContainText('Click Me');
+    await expect(innerButton).toHaveAccessibleName('Click Me');
   });
 
   test('supports all variants', async ({ page }) => {
     const variants = ['primary', 'secondary', 'subtle', 'danger', 'success', 'warning', 'info'];
     
     for (const variant of variants) {
-      await page.locator('#container').evaluate((v) => {
-        document.querySelector('#container')!.innerHTML = `<sq-button variant="${v}">${v}</sq-button>`;
+      await page.locator('#container').evaluate((container, value) => {
+        container.innerHTML = `<sq-button variant="${value}">${value}</sq-button>`;
       }, variant);
       await page.waitForTimeout(100);
 
@@ -48,8 +51,8 @@ test.describe('sq-button', () => {
     const sizes = ['sm', 'md', 'lg'];
     
     for (const size of sizes) {
-      await page.locator('#container').evaluate((s) => {
-        document.querySelector('#container')!.innerHTML = `<sq-button size="${s}">Size ${s}</sq-button>`;
+      await page.locator('#container').evaluate((container, value) => {
+        container.innerHTML = `<sq-button size="${value}">Size ${value}</sq-button>`;
       }, size);
       await page.waitForTimeout(100);
 
@@ -196,17 +199,14 @@ test.describe('sq-accordion', () => {
 
   test('toggles on click', async ({ page }) => {
     await page.locator('#container').evaluate(el => {
-      el.innerHTML = '<sq-accordion header="Toggle me"><p>Content</p></sq-accordion>';
+      el.innerHTML = '<sq-accordion><sq-accordion-item header="Toggle me"><p>Content</p></sq-accordion-item></sq-accordion>';
     });
     await page.waitForTimeout(100);
-
-    const accordion = page.locator('sq-accordion');
-    await accordion.click();
-    await page.waitForTimeout(100);
     
-    // After click, it should have the open attribute
-    const isOpen = await accordion.getAttribute('open');
-    expect(isOpen).not.toBeNull();
+    const item = page.locator('sq-accordion-item');
+    await item.locator('[role="button"]').click();
+    await expect(item).toHaveAttribute('open', '');
+    await expect(item.locator('[role="button"]')).toHaveAttribute('aria-expanded', 'true');
   });
 
   test('supports bordered variant', async ({ page }) => {
@@ -585,7 +585,7 @@ test.describe('sq-carousel', () => {
     });
     await page.waitForTimeout(100);
 
-    const dots = page.locator('.carousel-dot');
+    const dots = page.locator('sq-carousel .control-nav button[role="tab"]');
     await expect(dots).toHaveCount(3);
   });
 
@@ -600,18 +600,17 @@ test.describe('sq-carousel', () => {
     });
     await page.waitForTimeout(100);
 
-    const nextBtn = page.locator('.next-btn');
-    await nextBtn.click();
-    await page.waitForTimeout(300);
-
     const carousel = page.locator('sq-carousel');
-    await expect(carousel).toBeVisible();
+    await carousel.hover();
+    const nextBtn = carousel.getByRole('button', { name: 'Next slide' });
+    await nextBtn.click();
+    await expect(carousel).toHaveAttribute('current', '1');
   });
 
   test('navigates to previous slide on prev button click', async ({ page }) => {
     await page.locator('#container').evaluate(el => {
       el.innerHTML = `
-        <sq-carousel>
+        <sq-carousel current="1">
           <div>Slide 1</div>
           <div>Slide 2</div>
         </sq-carousel>
@@ -619,22 +618,17 @@ test.describe('sq-carousel', () => {
     });
     await page.waitForTimeout(100);
 
-    const nextBtn = page.locator('.next-btn');
-    await nextBtn.click();
-    await page.waitForTimeout(300);
-
-    const prevBtn = page.locator('.prev-btn');
-    await prevBtn.click();
-    await page.waitForTimeout(300);
-
     const carousel = page.locator('sq-carousel');
-    await expect(carousel).toBeVisible();
+    await carousel.hover();
+    const prevBtn = carousel.getByRole('button', { name: 'Previous slide' });
+    await prevBtn.click();
+    await expect(carousel).toHaveAttribute('current', '0');
   });
 
   test('supports auto-play', async ({ page }) => {
     await page.locator('#container').evaluate(el => {
       el.innerHTML = `
-        <sq-carousel auto-play interval="2000">
+        <sq-carousel auto-play pause-play interval="2000">
           <div>Slide 1</div>
           <div>Slide 2</div>
         </sq-carousel>
@@ -649,7 +643,7 @@ test.describe('sq-carousel', () => {
   test('shows pause/play button when auto-play is enabled', async ({ page }) => {
     await page.locator('#container').evaluate(el => {
       el.innerHTML = `
-        <sq-carousel auto-play interval="2000">
+        <sq-carousel auto-play pause-play interval="2000">
           <div>Slide 1</div>
           <div>Slide 2</div>
         </sq-carousel>
@@ -657,7 +651,7 @@ test.describe('sq-carousel', () => {
     });
     await page.waitForTimeout(100);
 
-    const pauseBtn = page.locator('.pause-btn');
+    const pauseBtn = page.locator('sq-carousel .pause-play');
     await expect(pauseBtn).toBeVisible();
   });
 

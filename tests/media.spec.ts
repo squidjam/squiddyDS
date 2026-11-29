@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+});
+
 // sq-audio tests
 test.describe('sq-audio', () => {
   test.beforeEach(async ({ page }) => {
@@ -37,8 +41,8 @@ test.describe('sq-audio', () => {
     const variants = ['default', 'filled', 'subtle'];
     
     for (const variant of variants) {
-      await page.locator('#container').evaluate((v) => {
-        document.querySelector('#container')!.innerHTML = `<sq-audio src="/audio.mp3" variant="${v}"></sq-audio>`;
+      await page.locator('#container').evaluate((container, value) => {
+        container.innerHTML = `<sq-audio src="/audio.mp3" variant="${value}"></sq-audio>`;
       }, variant);
       await page.waitForTimeout(100);
 

@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+});
+
 // sq-alert tests
 test.describe('sq-alert', () => {
   test.beforeEach(async ({ page }) => {

@@ -312,7 +312,7 @@ export class SqButton extends LitElement {
         ?disabled=${isDisabled}
         title=${isDisabled ? 'This button is currently disabled' : ''}
       >
-        ${this.hasIcon ? html`<slot name="icon" class="icon-slot"></slot>` : ''}
+        <slot name="icon" class="icon-slot" ?hidden=${!this.hasIcon}></slot>
         ${this.loading ? html`<span class="spinner" aria-hidden="true"></span>` : ''}
         <slot></slot>
       </button>

@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+});
+
 // sq-header tests
 test.describe('sq-header', () => {
   test.beforeEach(async ({ page }) => {
@@ -117,8 +121,8 @@ test.describe('sq-nav', () => {
     const variants = ['primary', 'subtle', 'underline'];
     
     for (const variant of variants) {
-      await page.locator('#container').evaluate((v) => {
-        document.querySelector('#container')!.innerHTML = `<sq-nav variant="${v}"><a href="/">Home</a></sq-nav>`;
+      await page.locator('#container').evaluate((container, value) => {
+        container.innerHTML = `<sq-nav variant="${value}"><a href="/">Home</a></sq-nav>`;
       }, variant);
       await page.waitForTimeout(100);
 
