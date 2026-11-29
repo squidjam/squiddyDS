@@ -24,8 +24,9 @@ Thumbs.db
 *.log
 debug-storybook.log
 
-# Junie session files
-.junie/
+# Junie session files; keep the shared project configuration in version control.
+.junie/*
+!.junie/config.json
 
 # Environment files
 .env
