@@ -1158,7 +1158,7 @@ export const AccessibilityTheme = () => html`
         <sq-heading level="3">Theme Attribute</sq-heading>
         <p>Place <code>&lt;sq-theme sq-theme="name"&gt;</code> anywhere in your DOM. All descendant components automatically inherit the theme's color overrides through CSS custom property inheritance.</p>
         <sq-divider></sq-divider>
-        <p style="font-family: var(--sq-font-mono); font-size: var(--sq-text-sm);">
+        <p style="font-family: var(--sq-font-mono),monospace; font-size: var(--sq-text-sm);">
           &lt;sq-theme sq-theme="red"&gt;<br>
           &nbsp;&nbsp;&lt;sq-button&gt;Red&lt;/sq-button&gt;<br>
           &lt;/sq-theme&gt;
@@ -1168,7 +1168,7 @@ export const AccessibilityTheme = () => html`
         <sq-heading level="3">Mode Attribute</sq-heading>
         <p>Use <code>sq-mode="dark"</code> or <code>sq-mode="light"</code> to control the light/dark appearance. The system also auto-detects the user's OS preference when no explicit mode is set.</p>
         <sq-divider></sq-divider>
-        <p style="font-family: var(--sq-font-mono); font-size: var(--sq-text-sm);">
+        <p style="font-family: var(--sq-font-mono),monospace; font-size: var(--sq-text-sm);">
           &lt;sq-theme sq-theme="cyan"<br>
           &nbsp;&nbsp;sq-mode="dark"&gt;<br>
           &nbsp;&nbsp;&lt;!-- dark cyan --&gt;<br>
@@ -1346,7 +1346,7 @@ export const AccessibilityTheme = () => html`
     <p>To add a new theme, override the CSS custom properties in the <code>&lt;sq-theme&gt;</code> component. Here's a minimal example:</p>
 
     <sq-card padded>
-      <pre style="font-family: var(--sq-font-mono); font-size: var(--sq-text-sm); overflow-x: auto; margin: 0; white-space: pre-wrap;">
+      <pre style="font-family: var(--sq-font-mono),monospace; font-size: var(--sq-text-sm); overflow-x: auto; margin: 0; white-space: pre-wrap;">
 :host([sq-theme="my-theme"]) {
   --sq-accent-primary: #0066cc;
   --sq-accent-primary-hover: #0055aa;
@@ -1359,7 +1359,7 @@ export const AccessibilityTheme = () => html`
     <p>For dark mode variants, add a nested selector:</p>
 
     <sq-card padded>
-      <pre style="font-family: var(--sq-font-mono); font-size: var(--sq-text-sm); overflow-x: auto; margin: 0; white-space: pre-wrap;">
+      <pre style="font-family: var(--sq-font-mono),monospace; font-size: var(--sq-text-sm); overflow-x: auto; margin: 0; white-space: pre-wrap;">
 :host([sq-theme="my-theme"][sq-mode="dark"]) {
   --sq-bg-default: #0a1628;
   --sq-bg-surface: #0f1f3a;
@@ -1514,6 +1514,34 @@ export const AccessibilityContribute = () => html`
    ARCHITECTURE
    Explains the technical architecture of our web components
    ====================================================================== */
+
+const litElementLifecycleExample = [
+  "import { LitElement, html, css } from 'lit';",
+  "import { property } from 'lit/decorators.js';",
+  "import { SquiddyElement } from '../base-component.js';",
+  '',
+  'export class SqButton extends SquiddyElement {',
+  "  @property({ type: String }) variant = 'primary';",
+  '  @property({ type: Boolean }) disabled = false;',
+  '',
+  '  static styles = css`',
+  '    :host { display: inline-block; }',
+  '    button {',
+  '      background: var(--sq-accent-primary);',
+  '      color: var(--sq-fg-on-accent);',
+  '      /* ... */',
+  '    }',
+  '  `;',
+  '',
+  '  render() {',
+  '    return html`',
+  '      <button ?disabled=${this.disabled}>',
+  '        <slot></slot>',
+  '      </button>',
+  '    `;',
+  '  }',
+  '}',
+].join('\n');
 
 export const Architecture = () => html`
   <sq-container size="lg" padded>
@@ -1775,31 +1803,7 @@ export const Architecture = () => html`
     <p>Our components leverage LitElement's reactive properties and efficient rendering:</p>
 
     <sq-card padded>
-      <pre style="font-family: var(--sq-font-mono); font-size: var(--sq-text-sm); overflow-x: auto; margin: 0; white-space: pre-wrap;">import { LitElement, html, css } from 'lit';
-import { property } from 'lit/decorators.js';
-import { SquiddyElement } from '../base-component.js';
-
-export class SqButton extends SquiddyElement {
-  @property({ type: String }) variant = 'primary';
-  @property({ type: Boolean }) disabled = false;
-
-  static styles = css\`
-    :host { display: inline-block; }
-    button {
-      background: var(--sq-accent-primary);
-      color: var(--sq-fg-on-accent);
-      /* ... */
-    }
-  \`;
-
-  render() {
-    return html\`
-      &lt;button ?disabled=${this.disabled}&gt;
-        &lt;slot&gt;&lt;/slot&gt;
-      &lt;/button&gt;
-    \`;
-  }
-}</pre>
+      <pre style="font-family: var(--sq-font-mono),monospace; font-size: var(--sq-text-sm); overflow-x: auto; margin: 0; white-space: pre-wrap;"><code>${litElementLifecycleExample}</code></pre>
     </sq-card>
 
     <sq-divider></sq-divider>
@@ -3157,7 +3161,7 @@ export const SqTunes = () => html`
 
     .sq-tunes-search input {
       width: 250px;
-      padding: var(--sq-space-2) var(--sq-space-3) var(--sq-space-2) var(--sq-space-9);
+      padding: var(--sq-space-2) var(--sq-space-3) var(--sq-space-2) var(--sq-space-10);
       border: 1px solid var(--sq-border-subtle);
       border-radius: var(--sq-radius-full);
       background: var(--sq-bg-surface);
@@ -3242,8 +3246,8 @@ export const SqTunes = () => html`
       display: flex;
       align-items: center;
       justify-content: center;
-      width: var(--sq-space-7);
-      height: var(--sq-space-7);
+      width: var(--sq-space-8);
+      height: var(--sq-space-8);
       border: none;
       border-radius: var(--sq-radius-full);
       background: transparent;
@@ -3265,8 +3269,8 @@ export const SqTunes = () => html`
       display: flex;
       align-items: center;
       justify-content: center;
-      width: var(--sq-space-9);
-      height: var(--sq-space-9);
+      width: var(--sq-space-10);
+      height: var(--sq-space-10);
       border: none;
       border-radius: var(--sq-radius-full);
       background: var(--sq-accent-primary);
