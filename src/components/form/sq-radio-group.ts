@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 
 export interface RadioGroupOption {
   label: string;
@@ -61,7 +61,15 @@ export class SqRadioGroup extends LitElement {
     }
 
     input[type="radio"] {
-      display: none;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     .radiomark {
@@ -77,11 +85,11 @@ export class SqRadioGroup extends LitElement {
       background: var(--sq-bg-surface);
     }
 
-    .radiomark[checked] {
+    input:checked + .radiomark {
       border-color: var(--sq-accent-primary);
     }
 
-    .radiomark[checked]::after {
+    input:checked + .radiomark::after {
       content: '';
       width: 10px;
       height: 10px;
@@ -89,7 +97,7 @@ export class SqRadioGroup extends LitElement {
       background: var(--sq-accent-primary);
     }
 
-    .radio-item:focus-visible .radiomark {
+    input:focus-visible + .radiomark {
       outline: 2px solid var(--sq-border-focus);
       outline-offset: 2px;
     }
@@ -127,14 +135,11 @@ export class SqRadioGroup extends LitElement {
   @property({ type: String }) helperText = '';
   @property({ type: Array }) options: RadioGroupOption[] = [];
 
-  @state() private _internalValue = '';
-
   private get _displayValue() {
-    return this.value || this._internalValue;
+    return this.value;
   }
 
   private _onSelect(optionValue: string) {
-    this._internalValue = optionValue;
     this.value = optionValue;
     this.dispatchEvent(new CustomEvent('change', {
       detail: { value: optionValue },
@@ -152,21 +157,19 @@ export class SqRadioGroup extends LitElement {
             ${this.required ? html`<span class="required">*</span>` : ''}
           </div>
         ` : ''}
-        <div role="radiogroup" aria-label=${this.label || undefined} ?aria-required=${this.required}>
+        <div role="radiogroup" aria-label=${this.label || undefined} aria-required=${this.required}>
           <slot>
             ${this.options.map(option => html`
-              <label class="radio-item ${option.disabled ? 'disabled' : ''}" tabindex="0">
+              <label class="radio-item ${option.disabled ? 'disabled' : ''}">
                 <input
                   type="radio"
-                  name=${this.name || this.label}
+                  name=${this.name || this.label || 'sq-radio-group'}
                   value=${option.value}
-                  ?checked=${this._displayValue === option.value}
+                  .checked=${this._displayValue === option.value}
                   ?disabled=${option.disabled || this.disabled}
                   @change=${() => this._onSelect(option.value)}
-                  role="radio"
-                  aria-checked=${this._displayValue === option.value}
                 />
-                <span class="radiomark" ?checked=${this._displayValue === option.value}></span>
+                <span class="radiomark"></span>
                 <span class="radio-label">${option.label}</span>
               </label>
             `)}

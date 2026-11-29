@@ -14,7 +14,17 @@ export class SqCheckbox extends LitElement {
       padding: var(--sq-space-2) 0;
     }
     :host([disabled]) .wrapper { opacity: 0.4; pointer-events: none; }
-    input[type="checkbox"] { display: none; }
+    input[type="checkbox"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
     .checkmark {
       width: 20px;
       height: 20px;
@@ -62,8 +72,9 @@ export class SqCheckbox extends LitElement {
   @property({ type: Boolean }) disabled = false;
   @property({ type: String }) label = '';
   @property({ type: Boolean }) indeterminate = false;
-  private _onChange() {
-    this.checked = !this.checked;
+  private _onChange(event: Event) {
+    this.checked = (event.target as HTMLInputElement).checked;
+    this.indeterminate = false;
     this.dispatchEvent(new CustomEvent('change', { detail: { checked: this.checked } }));
   }
   override firstUpdated() {
@@ -90,7 +101,7 @@ export class SqCheckbox extends LitElement {
   override render() {
     return html`
       <label class="wrapper">
-        <input id=${this.id} type="checkbox" ?checked=${this.checked} ?disabled=${this.disabled} @change=${this._onChange} />
+        <input id=${this.id} type="checkbox" .checked=${this.checked} ?disabled=${this.disabled} @change=${this._onChange} />
         <span class="checkmark"></span>
         ${this.label ? html`<span class="label">${this.label}</span>` : ''}
       </label>

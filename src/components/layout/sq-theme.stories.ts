@@ -2999,904 +2999,971 @@ export const Overview = () => html`
    ====================================================================== */
 
 export const SqTunes = () => html`
-<style>
-  .sq-tunes-app {
-    display: grid;
-    grid-template-columns: 240px 1fr;
-    grid-template-rows: 1fr 90px;
-    height: calc(100vh - 120px);
-    max-height: 700px;
-    background: var(--sq-bg-subtle);
-    border-radius: var(--sq-radius-lg);
-    overflow: hidden;
-    border: 1px solid var(--sq-border-subtle);
-  }
-
-  .sq-tunes-sidebar {
-    grid-row: 1 / 2;
-    grid-column: 1;
-    background: var(--sq-bg-surface);
-    border-right: 1px solid var(--sq-border-subtle);
-    padding: var(--sq-space-4);
-    overflow-y: auto;
-  }
-
-  .sq-tunes-main {
-    grid-row: 1 / 2;
-    grid-column: 2;
-    overflow-y: auto;
-    padding: var(--sq-space-6);
-  }
-
-  .sq-tunes-player {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    background: var(--sq-bg-surface);
-    border-top: 1px solid var(--sq-border-subtle);
-    display: grid;
-    grid-template-columns: 240px 1fr 240px;
-    align-items: center;
-    padding: 0 var(--sq-space-4);
-  }
-
-  .sq-tunes-player-sidebar {
-    display: flex;
-    align-items: center;
-    gap: var(--sq-space-2);
-  }
-
-  .sq-tunes-player-center {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--sq-space-1);
-  }
-
-  .sq-tunes-player-right {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--sq-space-2);
-  }
-
-  .sq-tunes-logo {
-    display: flex;
-    align-items: center;
-    gap: var(--sq-space-2);
-    padding: var(--sq-space-2) 0;
-    margin-bottom: var(--sq-space-4);
-    font-size: var(--sq-text-lg);
-    font-weight: var(--sq-font-weight-bold);
-    color: var(--sq-accent-primary);
-  }
-
-  .sq-tunes-logo svg {
-    width: var(--sq-space-6);
-    height: var(--sq-space-6);
-  }
-
-  .sq-tunes-nav-section {
-    margin-bottom: var(--sq-space-4);
-  }
-
-  .sq-tunes-nav-label {
-    font-size: var(--sq-text-xs);
-    font-weight: var(--sq-font-weight-semibold);
-    color: var(--sq-fg-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    padding: var(--sq-space-2) 0;
-  }
-
-  .sq-tunes-nav-item {
-    display: flex;
-    align-items: center;
-    gap: var(--sq-space-2);
-    padding: var(--sq-space-2) var(--sq-space-3);
-    border-radius: var(--sq-radius-md);
-    font-size: var(--sq-text-sm);
-    color: var(--sq-fg-default);
-    cursor: pointer;
-    transition: background var(--sq-motion-fast), color var(--sq-motion-fast);
-    border: none;
-    background: none;
-    width: 100%;
-    text-align: left;
-  }
-
-  .sq-tunes-nav-item:hover {
-    background: var(--sq-bg-subtle);
-  }
-
-  .sq-tunes-nav-item[active] {
-    background: var(--sq-accent-primary-light);
-    color: var(--sq-accent-primary);
-    font-weight: var(--sq-font-weight-medium);
-  }
-
-  .sq-tunes-nav-item svg {
-    width: var(--sq-space-5);
-    height: var(--sq-space-5);
-    flex-shrink: 0;
-  }
-
-  .sq-tunes-playlist-item {
-    display: flex;
-    align-items: center;
-    gap: var(--sq-space-2);
-    padding: var(--sq-space-1) var(--sq-space-3);
-    border-radius: var(--sq-radius-sm);
-    font-size: var(--sq-text-xs);
-    color: var(--sq-fg-muted);
-    cursor: pointer;
-    transition: background var(--sq-motion-fast);
-  }
-
-  .sq-tunes-playlist-item:hover {
-    background: var(--sq-bg-subtle);
-    color: var(--sq-fg-default);
-  }
-
-  .sq-tunes-playlist-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: var(--sq-radius-full);
-    flex-shrink: 0;
-  }
-
-  .sq-tunes-content-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: var(--sq-space-4);
-  }
-
-  .sq-tunes-search {
-    position: relative;
-  }
-
-  .sq-tunes-search input {
-    width: 250px;
-    padding: var(--sq-space-2) var(--sq-space-3) var(--sq-space-2) var(--sq-space-9);
-    border: 1px solid var(--sq-border-subtle);
-    border-radius: var(--sq-radius-full);
-    background: var(--sq-bg-surface);
-    font-size: var(--sq-text-sm);
-    color: var(--sq-fg-default);
-    outline: none;
-    transition: border-color var(--sq-motion-fast);
-  }
-
-  .sq-tunes-search input:focus {
-    border-color: var(--sq-accent-primary);
-  }
-
-  .sq-tunes-search svg {
-    position: absolute;
-    left: var(--sq-space-3);
-    top: 50%;
-    transform: translateY(-50%);
-    width: var(--sq-space-4);
-    height: var(--sq-space-4);
-    color: var(--sq-fg-muted);
-  }
-
-  .sq-tunes-section-title {
-    font-size: var(--sq-text-lg);
-    font-weight: var(--sq-font-weight-bold);
-    color: var(--sq-fg-default);
-    margin-bottom: var(--sq-space-3);
-  }
-
-  .sq-tunes-albums-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: var(--sq-space-4);
-    margin-bottom: var(--sq-space-6);
-  }
-
-  .sq-tunes-album-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sq-space-2);
-    cursor: pointer;
-    padding: var(--sq-space-2);
-    border-radius: var(--sq-radius-md);
-    transition: background var(--sq-motion-fast);
-  }
-
-  .sq-tunes-album-card:hover {
-    background: var(--sq-bg-subtle);
-  }
-
-  .sq-tunes-album-title {
-    font-size: var(--sq-text-sm);
-    font-weight: var(--sq-font-weight-medium);
-    color: var(--sq-fg-default);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .sq-tunes-album-artist {
-    font-size: var(--sq-text-xs);
-    color: var(--sq-fg-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .sq-tunes-song-list {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .sq-tunes-player-controls {
-    display: flex;
-    align-items: center;
-    gap: var(--sq-space-3);
-  }
-
-  .sq-tunes-ctrl-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--sq-space-7);
-    height: var(--sq-space-7);
-    border: none;
-    border-radius: var(--sq-radius-full);
-    background: transparent;
-    color: var(--sq-fg-default);
-    cursor: pointer;
-    transition: background var(--sq-motion-fast);
-  }
-
-  .sq-tunes-ctrl-btn:hover {
-    background: var(--sq-bg-subtle);
-  }
-
-  .sq-tunes-ctrl-btn svg {
-    width: var(--sq-space-5);
-    height: var(--sq-space-5);
-  }
-
-  .sq-tunes-play-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--sq-space-9);
-    height: var(--sq-space-9);
-    border: none;
-    border-radius: var(--sq-radius-full);
-    background: var(--sq-accent-primary);
-    color: var(--sq-fg-inverse);
-    cursor: pointer;
-    transition: transform var(--sq-motion-fast), background var(--sq-motion-fast);
-  }
-
-  .sq-tunes-play-btn:hover {
-    transform: scale(1.05);
-    background: var(--sq-accent-primary-hover);
-  }
-
-  .sq-tunes-play-btn svg {
-    width: var(--sq-space-5);
-    height: var(--sq-space-5);
-  }
-
-  .sq-tunes-progress-bar {
-    width: 100%;
-    max-width: 600px;
-    display: flex;
-    align-items: center;
-    gap: var(--sq-space-2);
-  }
-
-  .sq-tunes-progress-time {
-    font-size: var(--sq-text-xs);
-    color: var(--sq-fg-muted);
-    font-variant-numeric: tabular-nums;
-    min-width: var(--sq-space-5);
-  }
-
-  .sq-tunes-progress-track {
-    flex: 1;
-    height: 4px;
-    background: var(--sq-border-subtle);
-    border-radius: var(--sq-radius-full);
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .sq-tunes-progress-fill {
-    height: 100%;
-    background: var(--sq-accent-primary);
-    border-radius: var(--sq-radius-full);
-    width: 35%;
-    transition: width 0.1s linear;
-  }
-
-  .sq-tunes-volume {
-    display: flex;
-    align-items: center;
-    gap: var(--sq-space-1);
-  }
-
-  .sq-tunes-volume-slider {
-    -webkit-appearance: none;
-    appearance: none;
-    width: var(--sq-space-8);
-    height: 4px;
-    background: var(--sq-border-subtle);
-    border-radius: var(--sq-radius-full);
-    outline: none;
-    cursor: pointer;
-  }
-
-  .sq-tunes-volume-slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 12px;
-    height: 12px;
-    border-radius: var(--sq-radius-full);
-    background: var(--sq-accent-primary);
-    cursor: pointer;
-  }
-
-  .sq-tunes-now-playing-info {
-    display: flex;
-    align-items: center;
-    gap: var(--sq-space-3);
-  }
-
-  .sq-tunes-now-playing-text {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .sq-tunes-now-playing-title {
-    font-size: var(--sq-text-sm);
-    font-weight: var(--sq-font-weight-medium);
-    color: var(--sq-fg-default);
-  }
-
-  .sq-tunes-now-playing-artist {
-    font-size: var(--sq-text-xs);
-    color: var(--sq-fg-muted);
-  }
-
-  .sq-tunes-tabs {
-    display: flex;
-    gap: var(--sq-space-1);
-    margin-bottom: var(--sq-space-4);
-  }
-
-  .sq-tunes-tab {
-    padding: var(--sq-space-1) var(--sq-space-3);
-    border-radius: var(--sq-radius-full);
-    font-size: var(--sq-text-sm);
-    color: var(--sq-fg-muted);
-    cursor: pointer;
-    border: none;
-    background: transparent;
-    transition: background var(--sq-motion-fast), color var(--sq-motion-fast);
-  }
-
-  .sq-tunes-tab:hover {
-    background: var(--sq-bg-subtle);
-  }
-
-  .sq-tunes-tab[active] {
-    background: var(--sq-accent-primary);
-    color: var(--sq-fg-inverse);
-  }
-
-  .sq-tunes-artist-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-    gap: var(--sq-space-4);
-    margin-bottom: var(--sq-space-6);
-  }
-
-  .sq-tunes-artist-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--sq-space-2);
-    cursor: pointer;
-    padding: var(--sq-space-2);
-    border-radius: var(--sq-radius-md);
-    transition: background var(--sq-motion-fast);
-  }
-
-  .sq-tunes-artist-card:hover {
-    background: var(--sq-bg-subtle);
-  }
-
-  .sq-tunes-artist-name {
-    font-size: var(--sq-text-sm);
-    font-weight: var(--sq-font-weight-medium);
-    color: var(--sq-fg-default);
-    text-align: center;
-  }
-
-  @media (max-width: 768px) {
+  <style>
     .sq-tunes-app {
-      grid-template-columns: 1fr;
+      display: grid;
+      grid-template-columns: 240px 1fr;
       grid-template-rows: 1fr 90px;
+      height: calc(100vh - 120px);
+      max-height: 700px;
+      background: var(--sq-bg-subtle);
+      border-radius: var(--sq-radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--sq-border-subtle);
     }
 
     .sq-tunes-sidebar {
-      display: none;
+      grid-row: 1 / 2;
+      grid-column: 1;
+      background: var(--sq-bg-surface);
+      border-right: 1px solid var(--sq-border-subtle);
+      padding: var(--sq-space-4);
+      overflow-y: auto;
     }
 
     .sq-tunes-main {
-      grid-column: 1;
+      grid-row: 1 / 2;
+      grid-column: 2;
+      overflow-y: auto;
+      padding: var(--sq-space-6);
     }
 
     .sq-tunes-player {
-      grid-template-columns: 1fr 1fr;
+      grid-row: 2;
+      grid-column: 1 / -1;
+      background: var(--sq-bg-surface);
+      border-top: 1px solid var(--sq-border-subtle);
+      display: grid;
+      grid-template-columns: 240px 1fr 240px;
+      align-items: center;
+      padding: 0 var(--sq-space-4);
     }
 
     .sq-tunes-player-sidebar {
-      display: none;
+      display: flex;
+      align-items: center;
+      gap: var(--sq-space-2);
     }
-  }
-</style>
 
-<div class="sq-tunes-app">
-  <!-- SIDEBAR -->
-  <div class="sq-tunes-sidebar">
-    <div class="sq-tunes-logo">
-      <svg viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55C7.79 13 6 14.79 6 17s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
-      </svg>
-      <span>SQ Tunes</span>
-    </div>
+    .sq-tunes-player-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--sq-space-1);
+    }
 
-    <div class="sq-tunes-nav-section">
-      <div class="sq-tunes-nav-label">Menu</div>
-      <button class="sq-tunes-nav-item" active>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-          <polyline points="9 22 9 12 15 12 15 22"/>
+    .sq-tunes-player-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--sq-space-2);
+    }
+
+    .sq-tunes-logo {
+      display: flex;
+      align-items: center;
+      gap: var(--sq-space-2);
+      padding: var(--sq-space-2) 0;
+      margin-bottom: var(--sq-space-4);
+      font-size: var(--sq-text-lg);
+      font-weight: var(--sq-font-weight-bold);
+      color: var(--sq-accent-primary);
+    }
+
+    .sq-tunes-logo svg {
+      width: var(--sq-space-6);
+      height: var(--sq-space-6);
+    }
+
+    .sq-tunes-nav-section {
+      margin-bottom: var(--sq-space-4);
+    }
+
+    .sq-tunes-nav-label {
+      font-size: var(--sq-text-xs);
+      font-weight: var(--sq-font-weight-semibold);
+      color: var(--sq-fg-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: var(--sq-space-2) 0;
+    }
+
+    .sq-tunes-nav-item {
+      display: flex;
+      align-items: center;
+      gap: var(--sq-space-2);
+      padding: var(--sq-space-2) var(--sq-space-3);
+      border-radius: var(--sq-radius-md);
+      font-size: var(--sq-text-sm);
+      color: var(--sq-fg-default);
+      cursor: pointer;
+      transition: background var(--sq-motion-fast), color var(--sq-motion-fast);
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+    }
+
+    .sq-tunes-nav-item:hover {
+      background: var(--sq-bg-subtle);
+    }
+
+    .sq-tunes-nav-item[active] {
+      background: var(--sq-accent-primary-light);
+      color: var(--sq-accent-primary);
+      font-weight: var(--sq-font-weight-medium);
+    }
+
+    .sq-tunes-nav-item svg {
+      width: var(--sq-space-5);
+      height: var(--sq-space-5);
+      flex-shrink: 0;
+    }
+
+    .sq-tunes-playlist-item {
+      display: flex;
+      align-items: center;
+      gap: var(--sq-space-2);
+      padding: var(--sq-space-1) var(--sq-space-3);
+      border-radius: var(--sq-radius-sm);
+      font-size: var(--sq-text-xs);
+      color: var(--sq-fg-muted);
+      cursor: pointer;
+      transition: background var(--sq-motion-fast);
+    }
+
+    .sq-tunes-playlist-item:hover {
+      background: var(--sq-bg-subtle);
+      color: var(--sq-fg-default);
+    }
+
+    .sq-tunes-playlist-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--sq-radius-full);
+      flex-shrink: 0;
+    }
+
+    .sq-tunes-content-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--sq-space-4);
+    }
+
+    .sq-tunes-search {
+      position: relative;
+    }
+
+    .sq-tunes-search input {
+      width: 250px;
+      padding: var(--sq-space-2) var(--sq-space-3) var(--sq-space-2) var(--sq-space-9);
+      border: 1px solid var(--sq-border-subtle);
+      border-radius: var(--sq-radius-full);
+      background: var(--sq-bg-surface);
+      font-size: var(--sq-text-sm);
+      color: var(--sq-fg-default);
+      outline: none;
+      transition: border-color var(--sq-motion-fast);
+    }
+
+    .sq-tunes-search input:focus {
+      border-color: var(--sq-accent-primary);
+    }
+
+    .sq-tunes-search svg {
+      position: absolute;
+      left: var(--sq-space-3);
+      top: 50%;
+      transform: translateY(-50%);
+      width: var(--sq-space-4);
+      height: var(--sq-space-4);
+      color: var(--sq-fg-muted);
+    }
+
+    .sq-tunes-section-title {
+      font-size: var(--sq-text-lg);
+      font-weight: var(--sq-font-weight-bold);
+      color: var(--sq-fg-default);
+      margin-bottom: var(--sq-space-3);
+    }
+
+    .sq-tunes-albums-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: var(--sq-space-4);
+      margin-bottom: var(--sq-space-6);
+    }
+
+    .sq-tunes-album-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sq-space-2);
+      cursor: pointer;
+      padding: var(--sq-space-2);
+      border-radius: var(--sq-radius-md);
+      transition: background var(--sq-motion-fast);
+    }
+
+    .sq-tunes-album-card:hover {
+      background: var(--sq-bg-subtle);
+    }
+
+    .sq-tunes-album-title {
+      font-size: var(--sq-text-sm);
+      font-weight: var(--sq-font-weight-medium);
+      color: var(--sq-fg-default);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sq-tunes-album-artist {
+      font-size: var(--sq-text-xs);
+      color: var(--sq-fg-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sq-tunes-song-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sq-tunes-player-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--sq-space-3);
+    }
+
+    .sq-tunes-ctrl-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--sq-space-7);
+      height: var(--sq-space-7);
+      border: none;
+      border-radius: var(--sq-radius-full);
+      background: transparent;
+      color: var(--sq-fg-default);
+      cursor: pointer;
+      transition: background var(--sq-motion-fast);
+    }
+
+    .sq-tunes-ctrl-btn:hover {
+      background: var(--sq-bg-subtle);
+    }
+
+    .sq-tunes-ctrl-btn svg {
+      width: var(--sq-space-5);
+      height: var(--sq-space-5);
+    }
+
+    .sq-tunes-play-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--sq-space-9);
+      height: var(--sq-space-9);
+      border: none;
+      border-radius: var(--sq-radius-full);
+      background: var(--sq-accent-primary);
+      color: var(--sq-fg-inverse);
+      cursor: pointer;
+      transition: transform var(--sq-motion-fast), background var(--sq-motion-fast);
+    }
+
+    .sq-tunes-play-btn:hover {
+      transform: scale(1.05);
+      background: var(--sq-accent-primary-hover);
+    }
+
+    .sq-tunes-play-btn svg {
+      width: var(--sq-space-5);
+      height: var(--sq-space-5);
+    }
+
+    .sq-tunes-progress-bar {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      align-items: center;
+      gap: var(--sq-space-2);
+    }
+
+    .sq-tunes-progress-time {
+      font-size: var(--sq-text-xs);
+      color: var(--sq-fg-muted);
+      font-variant-numeric: tabular-nums;
+      min-width: var(--sq-space-5);
+    }
+
+    .sq-tunes-progress-track {
+      flex: 1;
+      height: 4px;
+      background: var(--sq-border-subtle);
+      border-radius: var(--sq-radius-full);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sq-tunes-progress-fill {
+      height: 100%;
+      background: var(--sq-accent-primary);
+      border-radius: var(--sq-radius-full);
+      width: 35%;
+      transition: width 0.1s linear;
+    }
+
+    .sq-tunes-volume {
+      display: flex;
+      align-items: center;
+      gap: var(--sq-space-1);
+    }
+
+    .sq-tunes-volume-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: var(--sq-space-8);
+      height: 4px;
+      background: var(--sq-border-subtle);
+      border-radius: var(--sq-radius-full);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .sq-tunes-volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: var(--sq-radius-full);
+      background: var(--sq-accent-primary);
+      cursor: pointer;
+    }
+
+    .sq-tunes-now-playing-info {
+      display: flex;
+      align-items: center;
+      gap: var(--sq-space-3);
+    }
+
+    .sq-tunes-now-playing-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sq-tunes-now-playing-title {
+      font-size: var(--sq-text-sm);
+      font-weight: var(--sq-font-weight-medium);
+      color: var(--sq-fg-default);
+    }
+
+    .sq-tunes-now-playing-artist {
+      font-size: var(--sq-text-xs);
+      color: var(--sq-fg-muted);
+    }
+
+    .sq-tunes-tabs {
+      display: flex;
+      gap: var(--sq-space-1);
+      margin-bottom: var(--sq-space-4);
+    }
+
+    .sq-tunes-tab {
+      padding: var(--sq-space-1) var(--sq-space-3);
+      border-radius: var(--sq-radius-full);
+      font-size: var(--sq-text-sm);
+      color: var(--sq-fg-muted);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: background var(--sq-motion-fast), color var(--sq-motion-fast);
+    }
+
+    .sq-tunes-tab:hover {
+      background: var(--sq-bg-subtle);
+    }
+
+    .sq-tunes-tab[active] {
+      background: var(--sq-accent-primary);
+      color: var(--sq-fg-inverse);
+    }
+
+    .sq-tunes-artist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: var(--sq-space-4);
+      margin-bottom: var(--sq-space-6);
+    }
+
+    .sq-tunes-artist-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--sq-space-2);
+      cursor: pointer;
+      padding: var(--sq-space-2);
+      border-radius: var(--sq-radius-md);
+      transition: background var(--sq-motion-fast);
+    }
+
+    .sq-tunes-artist-card:hover {
+      background: var(--sq-bg-subtle);
+    }
+
+    .sq-tunes-artist-name {
+      font-size: var(--sq-text-sm);
+      font-weight: var(--sq-font-weight-medium);
+      color: var(--sq-fg-default);
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .sq-tunes-app {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 90px;
+      }
+
+      .sq-tunes-sidebar {
+        display: none;
+      }
+
+      .sq-tunes-main {
+        grid-column: 1;
+      }
+
+      .sq-tunes-player {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .sq-tunes-player-sidebar {
+        display: none;
+      }
+    }
+  </style>
+
+  <div class="sq-tunes-app">
+    <!-- SIDEBAR -->
+    <div class="sq-tunes-sidebar">
+      <div class="sq-tunes-logo">
+        <svg fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55C7.79 13 6 14.79 6 17s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
         </svg>
-        Home
-      </button>
-      <button class="sq-tunes-nav-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"/>
-          <path d="M21 21l-4.35-4.35"/>
-        </svg>
-        Search
-      </button>
-      <button class="sq-tunes-nav-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M9 18V5l12-2v13"/>
-          <circle cx="6" cy="18" r="3"/>
-          <circle cx="18" cy="16" r="3"/>
-        </svg>
-        Library
-      </button>
-    </div>
+        <span>SQ Tunes</span>
+      </div>
 
-    <div class="sq-tunes-nav-section">
-      <div class="sq-tunes-nav-label">Browse</div>
-      <button class="sq-tunes-nav-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="3" width="7" height="7"/>
-          <rect x="14" y="3" width="7" height="7"/>
-          <rect x="3" y="14" width="7" height="7"/>
-          <rect x="14" y="14" width="7" height="7"/>
-        </svg>
-        Albums
-      </button>
-      <button class="sq-tunes-nav-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-          <circle cx="12" cy="7" r="4"/>
-        </svg>
-        Artists
-      </button>
-      <button class="sq-tunes-nav-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M9 18V5l12-2v13"/>
-          <circle cx="6" cy="18" r="3"/>
-          <circle cx="18" cy="16" r="3"/>
-        </svg>
-        Songs
-      </button>
-    </div>
+      <div class="sq-tunes-nav-section">
+        <div class="sq-tunes-nav-label">Menu</div>
+        <button active class="sq-tunes-nav-item">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          Home
+        </button>
+        <button class="sq-tunes-nav-item">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="M21 21l-4.35-4.35"/>
+          </svg>
+          Search
+        </button>
+        <button class="sq-tunes-nav-item">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+          Library
+        </button>
+      </div>
 
-    <div class="sq-tunes-nav-section">
-      <div class="sq-tunes-nav-label">Playlists</div>
-      <div class="sq-tunes-playlist-item">
-        <span class="sq-tunes-playlist-dot" style="background: #EE2E31;"></span>
-        Chill Vibes
+      <div class="sq-tunes-nav-section">
+        <div class="sq-tunes-nav-label">Browse</div>
+        <button class="sq-tunes-nav-item">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect height="7" width="7" x="3" y="3"/>
+            <rect height="7" width="7" x="14" y="3"/>
+            <rect height="7" width="7" x="3" y="14"/>
+            <rect height="7" width="7" x="14" y="14"/>
+          </svg>
+          Albums
+        </button>
+        <button class="sq-tunes-nav-item">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          Artists
+        </button>
+        <button class="sq-tunes-nav-item">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+          Songs
+        </button>
       </div>
-      <div class="sq-tunes-playlist-item">
-        <span class="sq-tunes-playlist-dot" style="background: #A8E400;"></span>
-        Workout Mix
-      </div>
-      <div class="sq-tunes-playlist-item">
-        <span class="sq-tunes-playlist-dot" style="background: #00BCD4;"></span>
-        Focus Flow
-      </div>
-      <div class="sq-tunes-playlist-item">
-        <span class="sq-tunes-playlist-dot" style="background: #FF9800;"></span>
-        Road Trip
-      </div>
-      <div class="sq-tunes-playlist-item">
-        <span class="sq-tunes-playlist-dot" style="background: #E91E63;"></span>
-        Late Night
-      </div>
-      <div class="sq-tunes-playlist-item">
-        <span class="sq-tunes-playlist-dot" style="background: #9C27B0;"></span>
-        NCS Favorites
-      </div>
-    </div>
 
-    <div class="sq-tunes-nav-section">
-      <div class="sq-tunes-nav-label">Folders</div>
-      <div class="sq-tunes-playlist-item">
-        <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-        </svg>
-        Downloads
+      <div class="sq-tunes-nav-section">
+        <div class="sq-tunes-nav-label">Playlists</div>
+        <div class="sq-tunes-playlist-item">
+          <span class="sq-tunes-playlist-dot" style="background: #EE2E31;"></span>
+          Chill Vibes
+        </div>
+        <div class="sq-tunes-playlist-item">
+          <span class="sq-tunes-playlist-dot" style="background: #A8E400;"></span>
+          Workout Mix
+        </div>
+        <div class="sq-tunes-playlist-item">
+          <span class="sq-tunes-playlist-dot" style="background: #00BCD4;"></span>
+          Focus Flow
+        </div>
+        <div class="sq-tunes-playlist-item">
+          <span class="sq-tunes-playlist-dot" style="background: #FF9800;"></span>
+          Road Trip
+        </div>
+        <div class="sq-tunes-playlist-item">
+          <span class="sq-tunes-playlist-dot" style="background: #E91E63;"></span>
+          Late Night
+        </div>
+        <div class="sq-tunes-playlist-item">
+          <span class="sq-tunes-playlist-dot" style="background: #9C27B0;"></span>
+          NCS Favorites
+        </div>
       </div>
-      <div class="sq-tunes-playlist-item">
-        <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-        </svg>
-        Podcasts
-      </div>
-    </div>
-  </div>
 
-  <!-- MAIN CONTENT -->
-  <div class="sq-tunes-main">
-    <!-- Search & Header -->
-    <div class="sq-tunes-content-header">
-      <sq-heading level="2">Good Evening</sq-heading>
-      <div class="sq-tunes-search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"/>
-          <path d="M21 21l-4.35-4.35"/>
-        </svg>
-        <input type="text" placeholder="Search songs, artists, albums..." />
+      <div class="sq-tunes-nav-section">
+        <div class="sq-tunes-nav-label">Folders</div>
+        <div class="sq-tunes-playlist-item">
+          <svg fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px" viewBox="0 0 24 24">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+          Downloads
+        </div>
+        <div class="sq-tunes-playlist-item">
+          <svg fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px" viewBox="0 0 24 24">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+          Podcasts
+        </div>
       </div>
     </div>
 
-    <!-- Quick Play Tabs -->
-    <div class="sq-tunes-tabs">
-      <button class="sq-tunes-tab" active>Recently Played</button>
-      <button class="sq-tunes-tab">Made for You</button>
-      <button class="sq-tunes-tab">Trending</button>
-      <button class="sq-tunes-tab">New Releases</button>
-    </div>
-
-    <!-- Featured Albums Grid -->
-    <div class="sq-tunes-section-title">Featured Albums</div>
-    <div class="sq-tunes-albums-grid">
-      <div class="sq-tunes-album-card">
-        <sq-album-cover size="md" shape="rounded"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23667eea'/%3E%3Cstop offset='100%25' stop-color='%23764ba2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23g1)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='40' font-family='sans-serif'%3E%F0%9F%8E%B5%3C/text%3E%3C/svg%3E"
-          alt="Opposite World">
-        </sq-album-cover>
-        <div class="sq-tunes-album-title">Opposite World</div>
-        <div class="sq-tunes-album-artist">Jens Killery</div>
+    <!-- MAIN CONTENT -->
+    <div class="sq-tunes-main">
+      <!-- Search & Header -->
+      <div class="sq-tunes-content-header">
+        <sq-heading level="2">Good Evening</sq-heading>
+        <div class="sq-tunes-search">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input placeholder="Search songs, artists, albums..." type="text"/>
+        </div>
       </div>
 
-      <div class="sq-tunes-album-card">
-        <sq-album-cover size="md" shape="rounded"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3ClinearGradient id='g2' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23f093fb'/%3E%3Cstop offset='100%25' stop-color='%23f5576c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23g2)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='40' font-family='sans-serif'%3E%F0%9F%8E%B6%3C/text%3E%3C/svg%3E"
-          alt="Secret Garden">
-        </sq-album-cover>
-        <div class="sq-tunes-album-title">Secret Garden</div>
-        <div class="sq-tunes-album-artist">WYS</div>
+      <!-- Quick Play Tabs -->
+      <div class="sq-tunes-tabs">
+        <button active class="sq-tunes-tab">Recently Played</button>
+        <button class="sq-tunes-tab">Made for You</button>
+        <button class="sq-tunes-tab">Trending</button>
+        <button class="sq-tunes-tab">New Releases</button>
       </div>
 
-      <div class="sq-tunes-album-card">
-        <sq-album-cover size="md" shape="rounded"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3ClinearGradient id='g3' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234facfe'/%3E%3Cstop offset='100%25' stop-color='%2300f2fe'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23g3)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='40' font-family='sans-serif'%3E%F0%9F%8E%B7%3C/text%3E%3C/svg%3E"
-          alt="Spectrum">
-        </sq-album-cover>
-        <div class="sq-tunes-album-title">Spectrum</div>
-        <div class="sq-tunes-album-artist">Alan Walker</div>
+      <!-- Featured Albums Grid -->
+      <div class="sq-tunes-section-title">Featured Albums</div>
+      <div class="sq-tunes-albums-grid">
+        <div class="sq-tunes-album-card">
+          <sq-album-cover
+            alt="Opposite World" shape="rounded"
+            size="md"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23667eea'/%3E%3Cstop offset='100%25' stop-color='%23764ba2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23g1)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='40' font-family='sans-serif'%3E%F0%9F%8E%B5%3C/text%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+          <div class="sq-tunes-album-title">Opposite World</div>
+          <div class="sq-tunes-album-artist">Jens Killery</div>
+        </div>
+
+        <div class="sq-tunes-album-card">
+          <sq-album-cover
+            alt="Secret Garden" shape="rounded"
+            size="md"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3ClinearGradient id='g2' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23f093fb'/%3E%3Cstop offset='100%25' stop-color='%23f5576c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23g2)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='40' font-family='sans-serif'%3E%F0%9F%8E%B6%3C/text%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+          <div class="sq-tunes-album-title">Secret Garden</div>
+          <div class="sq-tunes-album-artist">WYS</div>
+        </div>
+
+        <div class="sq-tunes-album-card">
+          <sq-album-cover
+            alt="Spectrum" shape="rounded"
+            size="md"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3ClinearGradient id='g3' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234facfe'/%3E%3Cstop offset='100%25' stop-color='%2300f2fe'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23g3)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='40' font-family='sans-serif'%3E%F0%9F%8E%B7%3C/text%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+          <div class="sq-tunes-album-title">Spectrum</div>
+          <div class="sq-tunes-album-artist">Alan Walker</div>
+        </div>
+
+        <div class="sq-tunes-album-card">
+          <sq-album-cover
+            alt="Awakening" shape="rounded"
+            size="md"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3ClinearGradient id='g4' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2343e97b'/%3E%3Cstop offset='100%25' stop-color='%2338f9d7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23g4)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='40' font-family='sans-serif'%3E%F0%9F%8E%B8%3C/text%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+          <div class="sq-tunes-album-title">Awakening</div>
+          <div class="sq-tunes-album-artist">Tobu</div>
+        </div>
+
+        <div class="sq-tunes-album-card">
+          <sq-album-cover
+            alt="Controlla" shape="rounded"
+            size="md"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3ClinearGradient id='g5' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fa709a'/%3E%3Cstop offset='100%25' stop-color='%23fee140'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23g5)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='40' font-family='sans-serif'%3E%F0%9F%8E%B9%3C/text%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+          <div class="sq-tunes-album-title">Controlla</div>
+          <div class="sq-tunes-album-artist">KSLV Noh</div>
+        </div>
+
+        <div class="sq-tunes-album-card">
+          <sq-album-cover
+            alt="Running Up" shape="rounded"
+            size="md"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3ClinearGradient id='g6' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23a18cd1'/%3E%3Cstop offset='100%25' stop-color='%23fbc2eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23g6)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='40' font-family='sans-serif'%3E%F0%9F%8E%BB%3C/text%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+          <div class="sq-tunes-album-title">Running Up</div>
+          <div class="sq-tunes-album-artist">Jens Killery</div>
+        </div>
       </div>
 
-      <div class="sq-tunes-album-card">
-        <sq-album-cover size="md" shape="rounded"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3ClinearGradient id='g4' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2343e97b'/%3E%3Cstop offset='100%25' stop-color='%2338f9d7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23g4)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='40' font-family='sans-serif'%3E%F0%9F%8E%B8%3C/text%3E%3C/svg%3E"
-          alt="Awakening">
-        </sq-album-cover>
-        <div class="sq-tunes-album-title">Awakening</div>
-        <div class="sq-tunes-album-artist">Tobu</div>
+      <!-- Popular Artists -->
+      <div class="sq-tunes-section-title">Popular Artists</div>
+      <div class="sq-tunes-artist-grid">
+        <div class="sq-tunes-artist-card">
+          <sq-avatar
+            alt="Alan Walker" shape="circle"
+            size="lg"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Ccircle cx='36' cy='36' r='36' fill='%23667eea'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='24' font-family='sans-serif'%3EAW%3C/text%3E%3C/svg%3E"
+          >
+          </sq-avatar>
+          <div class="sq-tunes-artist-name">Alan Walker</div>
+        </div>
+        <div class="sq-tunes-artist-card">
+          <sq-avatar
+            alt="Tobu" shape="circle"
+            size="lg"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Ccircle cx='36' cy='36' r='36' fill='%23f5576c'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='24' font-family='sans-serif'%3ETB%3C/text%3E%3C/svg%3E"
+          >
+          </sq-avatar>
+          <div class="sq-tunes-artist-name">Tobu</div>
+        </div>
+        <div class="sq-tunes-artist-card">
+          <sq-avatar
+            alt="Jens Killery" shape="circle"
+            size="lg"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Ccircle cx='36' cy='36' r='36' fill='%2343e97b'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='24' font-family='sans-serif'%3EJK%3C/text%3E%3C/svg%3E"
+          >
+          </sq-avatar>
+          <div class="sq-tunes-artist-name">Jens Killery</div>
+        </div>
+        <div class="sq-tunes-artist-card">
+          <sq-avatar
+            alt="WYS" shape="circle"
+            size="lg"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Ccircle cx='36' cy='36' r='36' fill='%23fa709a'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='24' font-family='sans-serif'%3EWYS%3C/text%3E%3C/svg%3E"
+          >
+          </sq-avatar>
+          <div class="sq-tunes-artist-name">WYS</div>
+        </div>
+        <div class="sq-tunes-artist-card">
+          <sq-avatar
+            alt="KSLV Noh" shape="circle"
+            size="lg"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Ccircle cx='36' cy='36' r='36' fill='%23a18cd1'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='24' font-family='sans-serif'%3EKN%3C/text%3E%3C/svg%3E"
+          >
+          </sq-avatar>
+          <div class="sq-tunes-artist-name">KSLV Noh</div>
+        </div>
+        <div class="sq-tunes-artist-card">
+          <sq-avatar
+            alt="Hensonn" shape="circle"
+            size="lg"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Ccircle cx='36' cy='36' r='36' fill='%234facfe'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='24' font-family='sans-serif'%3EHR%3C/text%3E%3C/svg%3E"
+          >
+          </sq-avatar>
+          <div class="sq-tunes-artist-name">Hensonn</div>
+        </div>
       </div>
 
-      <div class="sq-tunes-album-card">
-        <sq-album-cover size="md" shape="rounded"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3ClinearGradient id='g5' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fa709a'/%3E%3Cstop offset='100%25' stop-color='%23fee140'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23g5)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='40' font-family='sans-serif'%3E%F0%9F%8E%B9%3C/text%3E%3C/svg%3E"
-          alt="Controlla">
-        </sq-album-cover>
-        <div class="sq-tunes-album-title">Controlla</div>
-        <div class="sq-tunes-album-artist">KSLV Noh</div>
+      <!-- Song List -->
+      <div class="sq-tunes-section-title">Top Tracks</div>
+      <div class="sq-tunes-song-list">
+        <sq-song-row header></sq-song-row>
+        <sq-song-row
+          album="Opposite World" artist="Jens Killery" duration="3:24" index-num="1" playing show-album
+          title="Opposite World"
+        >
+          <sq-album-cover
+            show-play-overlay="false" size="sm"
+            slot="cover"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%23667eea'/%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+        </sq-song-row>
+        <sq-song-row album="Secret Garden" artist="WYS" duration="3:45" index-num="2" show-album title="Secret Garden">
+          <sq-album-cover
+            show-play-overlay="false" size="sm"
+            slot="cover"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%23f5576c'/%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+        </sq-song-row>
+        <sq-song-row
+          album="Different World" artist="Alan Walker" duration="4:02" index-num="3" show-album title="Spectrum"
+        >
+          <sq-album-cover
+            show-play-overlay="false" size="sm"
+            slot="cover"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%234facfe'/%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+        </sq-song-row>
+        <sq-song-row album="You & I" artist="Tobu" duration="3:18" index-num="4" show-album title="Awakening">
+          <sq-album-cover
+            show-play-overlay="false" size="sm"
+            slot="cover"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%2343e97b'/%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+        </sq-song-row>
+        <sq-song-row album="Controlla" artist="KSLV Noh" duration="3:33" index-num="5" show-album title="Controlla">
+          <sq-album-cover
+            show-play-overlay="false" size="sm"
+            slot="cover"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%23fa709a'/%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+        </sq-song-row>
+        <sq-song-row
+          album="Running Up" artist="Jens Killery" duration="2:58" index-num="6" show-album title="Running Up"
+        >
+          <sq-album-cover
+            show-play-overlay="false" size="sm"
+            slot="cover"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%23a18cd1'/%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+        </sq-song-row>
+        <sq-song-row album="Bloodline" artist="Jens Killery" duration="3:12" index-num="7" show-album title="Bloodline">
+          <sq-album-cover
+            show-play-overlay="false" size="sm"
+            slot="cover"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%23f093fb'/%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+        </sq-song-row>
+        <sq-song-row album="Legends" artist="Tobu" duration="3:41" index-num="8" show-album title="Legends">
+          <sq-album-cover
+            show-play-overlay="false" size="sm"
+            slot="cover"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%2300f2fe'/%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+        </sq-song-row>
+        <sq-song-row album="Crab Rave" artist="Noisestorm" duration="2:46" index-num="9" show-album title="Crab Rave">
+          <sq-album-cover
+            show-play-overlay="false" size="sm"
+            slot="cover"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%23fee140'/%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+        </sq-song-row>
+        <sq-song-row
+          album="Different World" artist="Alan Walker" duration="3:32" index-num="10" show-album title="Faded"
+        >
+          <sq-album-cover
+            show-play-overlay="false" size="sm"
+            slot="cover"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%23764ba2'/%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+        </sq-song-row>
       </div>
 
-      <div class="sq-tunes-album-card">
-        <sq-album-cover size="md" shape="rounded"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3ClinearGradient id='g6' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23a18cd1'/%3E%3Cstop offset='100%25' stop-color='%23fbc2eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23g6)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='40' font-family='sans-serif'%3E%F0%9F%8E%BB%3C/text%3E%3C/svg%3E"
-          alt="Running Up">
-        </sq-album-cover>
-        <div class="sq-tunes-album-title">Running Up</div>
-        <div class="sq-tunes-album-artist">Jens Killery</div>
+      <!-- Playlists Section -->
+      <div class="sq-tunes-section-title" style="margin-top: var(--sq-space-6);">Your Playlists</div>
+      <div class="sq-tunes-albums-grid">
+        <div class="sq-tunes-album-card">
+          <sq-album-cover
+            alt="Chill Vibes" shape="rounded"
+            size="md"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3ClinearGradient id='p1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23EE2E31'/%3E%3Cstop offset='100%25' stop-color='%23FF6B6B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23p1)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='30' font-family='sans-serif'%3E%F0%9F%8E%B5%3C/text%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+          <div class="sq-tunes-album-title">Chill Vibes</div>
+          <div class="sq-tunes-album-artist">12 songs · 42 min</div>
+        </div>
+        <div class="sq-tunes-album-card">
+          <sq-album-cover
+            alt="Workout Mix" shape="rounded"
+            size="md"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3ClinearGradient id='p2' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23A8E400'/%3E%3Cstop offset='100%25' stop-color='%23C6FF00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23p2)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='30' font-family='sans-serif'%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+          <div class="sq-tunes-album-title">Workout Mix</div>
+          <div class="sq-tunes-album-artist">8 songs · 28 min</div>
+        </div>
+        <div class="sq-tunes-album-card">
+          <sq-album-cover
+            alt="Focus Flow" shape="rounded"
+            size="md"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3ClinearGradient id='p3' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300BCD4'/%3E%3Cstop offset='100%25' stop-color='%234DD0E1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23p3)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='30' font-family='sans-serif'%3E%F0%9F%92%BB%3C/text%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+          <div class="sq-tunes-album-title">Focus Flow</div>
+          <div class="sq-tunes-album-artist">15 songs · 56 min</div>
+        </div>
+        <div class="sq-tunes-album-card">
+          <sq-album-cover
+            alt="Road Trip" shape="rounded"
+            size="md"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3ClinearGradient id='p4' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FF9800'/%3E%3Cstop offset='100%25' stop-color='%23FFB74D'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23p4)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='30' font-family='sans-serif'%3E%F0%9F%8C%8D%3C/text%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+          <div class="sq-tunes-album-title">Road Trip</div>
+          <div class="sq-tunes-album-artist">20 songs · 72 min</div>
+        </div>
       </div>
-    </div>
 
-    <!-- Popular Artists -->
-    <div class="sq-tunes-section-title">Popular Artists</div>
-    <div class="sq-tunes-artist-grid">
-      <div class="sq-tunes-artist-card">
-        <sq-avatar size="lg" shape="circle"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Ccircle cx='36' cy='36' r='36' fill='%23667eea'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='24' font-family='sans-serif'%3EAW%3C/text%3E%3C/svg%3E"
-          alt="Alan Walker">
-        </sq-avatar>
-        <div class="sq-tunes-artist-name">Alan Walker</div>
-      </div>
-      <div class="sq-tunes-artist-card">
-        <sq-avatar size="lg" shape="circle"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Ccircle cx='36' cy='36' r='36' fill='%23f5576c'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='24' font-family='sans-serif'%3ETB%3C/text%3E%3C/svg%3E"
-          alt="Tobu">
-        </sq-avatar>
-        <div class="sq-tunes-artist-name">Tobu</div>
-      </div>
-      <div class="sq-tunes-artist-card">
-        <sq-avatar size="lg" shape="circle"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Ccircle cx='36' cy='36' r='36' fill='%2343e97b'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='24' font-family='sans-serif'%3EJK%3C/text%3E%3C/svg%3E"
-          alt="Jens Killery">
-        </sq-avatar>
-        <div class="sq-tunes-artist-name">Jens Killery</div>
-      </div>
-      <div class="sq-tunes-artist-card">
-        <sq-avatar size="lg" shape="circle"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Ccircle cx='36' cy='36' r='36' fill='%23fa709a'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='24' font-family='sans-serif'%3EWYS%3C/text%3E%3C/svg%3E"
-          alt="WYS">
-        </sq-avatar>
-        <div class="sq-tunes-artist-name">WYS</div>
-      </div>
-      <div class="sq-tunes-artist-card">
-        <sq-avatar size="lg" shape="circle"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Ccircle cx='36' cy='36' r='36' fill='%23a18cd1'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='24' font-family='sans-serif'%3EKN%3C/text%3E%3C/svg%3E"
-          alt="KSLV Noh">
-        </sq-avatar>
-        <div class="sq-tunes-artist-name">KSLV Noh</div>
-      </div>
-      <div class="sq-tunes-artist-card">
-        <sq-avatar size="lg" shape="circle"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Ccircle cx='36' cy='36' r='36' fill='%234facfe'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='24' font-family='sans-serif'%3EHR%3C/text%3E%3C/svg%3E"
-          alt="Hensonn">
-        </sq-avatar>
-        <div class="sq-tunes-artist-name">Hensonn</div>
-      </div>
-    </div>
-
-    <!-- Song List -->
-    <div class="sq-tunes-section-title">Top Tracks</div>
-    <div class="sq-tunes-song-list">
-      <sq-song-row header></sq-song-row>
-      <sq-song-row index-num="1" title="Opposite World" artist="Jens Killery" album="Opposite World" duration="3:24" playing show-album>
-        <sq-album-cover size="sm" show-play-overlay="false"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%23667eea'/%3E%3C/svg%3E"
-          slot="cover">
-        </sq-album-cover>
-      </sq-song-row>
-      <sq-song-row index-num="2" title="Secret Garden" artist="WYS" album="Secret Garden" duration="3:45" show-album>
-        <sq-album-cover size="sm" show-play-overlay="false"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%23f5576c'/%3E%3C/svg%3E"
-          slot="cover">
-        </sq-album-cover>
-      </sq-song-row>
-      <sq-song-row index-num="3" title="Spectrum" artist="Alan Walker" album="Different World" duration="4:02" show-album>
-        <sq-album-cover size="sm" show-play-overlay="false"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%234facfe'/%3E%3C/svg%3E"
-          slot="cover">
-        </sq-album-cover>
-      </sq-song-row>
-      <sq-song-row index-num="4" title="Awakening" artist="Tobu" album="You & I" duration="3:18" show-album>
-        <sq-album-cover size="sm" show-play-overlay="false"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%2343e97b'/%3E%3C/svg%3E"
-          slot="cover">
-        </sq-album-cover>
-      </sq-song-row>
-      <sq-song-row index-num="5" title="Controlla" artist="KSLV Noh" album="Controlla" duration="3:33" show-album>
-        <sq-album-cover size="sm" show-play-overlay="false"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%23fa709a'/%3E%3C/svg%3E"
-          slot="cover">
-        </sq-album-cover>
-      </sq-song-row>
-      <sq-song-row index-num="6" title="Running Up" artist="Jens Killery" album="Running Up" duration="2:58" show-album>
-        <sq-album-cover size="sm" show-play-overlay="false"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%23a18cd1'/%3E%3C/svg%3E"
-          slot="cover">
-        </sq-album-cover>
-      </sq-song-row>
-      <sq-song-row index-num="7" title="Bloodline" artist="Jens Killery" album="Bloodline" duration="3:12" show-album>
-        <sq-album-cover size="sm" show-play-overlay="false"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%23f093fb'/%3E%3C/svg%3E"
-          slot="cover">
-        </sq-album-cover>
-      </sq-song-row>
-      <sq-song-row index-num="8" title="Legends" artist="Tobu" album="Legends" duration="3:41" show-album>
-        <sq-album-cover size="sm" show-play-overlay="false"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%2300f2fe'/%3E%3C/svg%3E"
-          slot="cover">
-        </sq-album-cover>
-      </sq-song-row>
-      <sq-song-row index-num="9" title="Crab Rave" artist="Noisestorm" album="Crab Rave" duration="2:46" show-album>
-        <sq-album-cover size="sm" show-play-overlay="false"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%23fee140'/%3E%3C/svg%3E"
-          slot="cover">
-        </sq-album-cover>
-      </sq-song-row>
-      <sq-song-row index-num="10" title="Faded" artist="Alan Walker" album="Different World" duration="3:32" show-album>
-        <sq-album-cover size="sm" show-play-overlay="false"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%23764ba2'/%3E%3C/svg%3E"
-          slot="cover">
-        </sq-album-cover>
-      </sq-song-row>
-    </div>
-
-    <!-- Playlists Section -->
-    <div class="sq-tunes-section-title" style="margin-top: var(--sq-space-6);">Your Playlists</div>
-    <div class="sq-tunes-albums-grid">
-      <div class="sq-tunes-album-card">
-        <sq-album-cover size="md" shape="rounded"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3ClinearGradient id='p1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23EE2E31'/%3E%3Cstop offset='100%25' stop-color='%23FF6B6B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23p1)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='30' font-family='sans-serif'%3E%F0%9F%8E%B5%3C/text%3E%3C/svg%3E"
-          alt="Chill Vibes">
-        </sq-album-cover>
-        <div class="sq-tunes-album-title">Chill Vibes</div>
-        <div class="sq-tunes-album-artist">12 songs · 42 min</div>
-      </div>
-      <div class="sq-tunes-album-card">
-        <sq-album-cover size="md" shape="rounded"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3ClinearGradient id='p2' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23A8E400'/%3E%3Cstop offset='100%25' stop-color='%23C6FF00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23p2)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='30' font-family='sans-serif'%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E"
-          alt="Workout Mix">
-        </sq-album-cover>
-        <div class="sq-tunes-album-title">Workout Mix</div>
-        <div class="sq-tunes-album-artist">8 songs · 28 min</div>
-      </div>
-      <div class="sq-tunes-album-card">
-        <sq-album-cover size="md" shape="rounded"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3ClinearGradient id='p3' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300BCD4'/%3E%3Cstop offset='100%25' stop-color='%234DD0E1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23p3)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='30' font-family='sans-serif'%3E%F0%9F%92%BB%3C/text%3E%3C/svg%3E"
-          alt="Focus Flow">
-        </sq-album-cover>
-        <div class="sq-tunes-album-title">Focus Flow</div>
-        <div class="sq-tunes-album-artist">15 songs · 56 min</div>
-      </div>
-      <div class="sq-tunes-album-card">
-        <sq-album-cover size="md" shape="rounded"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cdefs%3E%3ClinearGradient id='p4' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FF9800'/%3E%3Cstop offset='100%25' stop-color='%23FFB74D'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23p4)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='30' font-family='sans-serif'%3E%F0%9F%8C%8D%3C/text%3E%3C/svg%3E"
-          alt="Road Trip">
-        </sq-album-cover>
-        <div class="sq-tunes-album-title">Road Trip</div>
-        <div class="sq-tunes-album-artist">20 songs · 72 min</div>
-      </div>
-    </div>
-
-    <!-- NCS Credit -->
-    <sq-divider style="margin-top: var(--sq-space-6);"></sq-divider>
-    <sq-flex gap="2" style="align-items: center; margin-top: var(--sq-space-3);">
-      <sq-badge variant="info">NCS</sq-badge>
-      <span style="font-size: var(--sq-text-xs); color: var(--sq-fg-muted);">
+      <!-- NCS Credit -->
+      <sq-divider style="margin-top: var(--sq-space-6);"></sq-divider>
+      <sq-flex gap="2" style="align-items: center; margin-top: var(--sq-space-3);">
+        <sq-badge variant="info">NCS</sq-badge>
+        <span style="font-size: var(--sq-text-xs); color: var(--sq-fg-muted);">
         All music by NoCopyrightSounds (NCS) — free to use, no licensing issues.
       </span>
-    </sq-flex>
-  </div>
+      </sq-flex>
+    </div>
 
-  <!-- BOTTOM PLAYER BAR -->
-  <div class="sq-tunes-player">
-    <!-- Now Playing Info -->
-    <div class="sq-tunes-player-sidebar">
-      <div class="sq-tunes-now-playing-info">
-        <sq-album-cover size="sm" show-play-overlay="false" now-playing
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%23667eea'/%3E%3C/svg%3E"
-          alt="Opposite World">
-        </sq-album-cover>
-        <div class="sq-tunes-now-playing-text">
-          <div class="sq-tunes-now-playing-title">Opposite World</div>
-          <div class="sq-tunes-now-playing-artist">Jens Killery</div>
+    <!-- BOTTOM PLAYER BAR -->
+    <div class="sq-tunes-player">
+      <!-- Now Playing Info -->
+      <div class="sq-tunes-player-sidebar">
+        <div class="sq-tunes-now-playing-info">
+          <sq-album-cover
+            alt="Opposite World" now-playing show-play-overlay="false"
+            size="sm"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' rx='4' fill='%23667eea'/%3E%3C/svg%3E"
+          >
+          </sq-album-cover>
+          <div class="sq-tunes-now-playing-text">
+            <div class="sq-tunes-now-playing-title">Opposite World</div>
+            <div class="sq-tunes-now-playing-artist">Jens Killery</div>
+          </div>
+          <button
+            style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:none;background:transparent;cursor:pointer;color:var(--sq-fg-muted);"
+          >
+            <svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16">
+              <path
+                d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+              />
+            </svg>
+          </button>
         </div>
-        <button style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:none;background:transparent;cursor:pointer;color:var(--sq-fg-muted);">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-          </svg>
-        </button>
       </div>
-    </div>
 
-    <!-- Center Controls -->
-    <div class="sq-tunes-player-center">
-      <div class="sq-tunes-player-controls">
-        <button class="sq-tunes-ctrl-btn" title="Shuffle">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="16 3 21 3 21 8"/>
-            <line x1="4" y1="20" x2="21" y2="3"/>
-            <polyline points="21 16 21 21 16 21"/>
-            <line x1="15" y1="15" x2="21" y2="21"/>
-            <line x1="4" y1="4" x2="9" y2="9"/>
-          </svg>
-        </button>
-        <button class="sq-tunes-ctrl-btn" title="Previous">
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
-          </svg>
-        </button>
-        <button class="sq-tunes-play-btn" title="Play/Pause">
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M8 5v14l11-7z"/>
-          </svg>
-        </button>
-        <button class="sq-tunes-ctrl-btn" title="Next">
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
-          </svg>
-        </button>
-        <button class="sq-tunes-ctrl-btn" title="Repeat">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="17 1 21 5 17 9"/>
-            <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
-            <polyline points="7 23 3 19 7 15"/>
-            <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
-          </svg>
-        </button>
-      </div>
-      <div class="sq-tunes-progress-bar">
-        <span class="sq-tunes-progress-time">1:12</span>
-        <div class="sq-tunes-progress-track">
-          <div class="sq-tunes-progress-fill"></div>
+      <!-- Center Controls -->
+      <div class="sq-tunes-player-center">
+        <div class="sq-tunes-player-controls">
+          <button class="sq-tunes-ctrl-btn" title="Shuffle">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polyline points="16 3 21 3 21 8"/>
+              <line x1="4" x2="21" y1="20" y2="3"/>
+              <polyline points="21 16 21 21 16 21"/>
+              <line x1="15" x2="21" y1="15" y2="21"/>
+              <line x1="4" x2="9" y1="4" y2="9"/>
+            </svg>
+          </button>
+          <button class="sq-tunes-ctrl-btn" title="Previous">
+            <svg fill="currentColor" viewBox="0 0 24 24">
+              <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+            </svg>
+          </button>
+          <button class="sq-tunes-play-btn" title="Play/Pause">
+            <svg fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </button>
+          <button class="sq-tunes-ctrl-btn" title="Next">
+            <svg fill="currentColor" viewBox="0 0 24 24">
+              <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+            </svg>
+          </button>
+          <button class="sq-tunes-ctrl-btn" title="Repeat">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polyline points="17 1 21 5 17 9"/>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+              <polyline points="7 23 3 19 7 15"/>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+            </svg>
+          </button>
         </div>
-        <span class="sq-tunes-progress-time">3:24</span>
+        <div class="sq-tunes-progress-bar">
+          <span class="sq-tunes-progress-time">1:12</span>
+          <div class="sq-tunes-progress-track">
+            <div class="sq-tunes-progress-fill"></div>
+          </div>
+          <span class="sq-tunes-progress-time">3:24</span>
+        </div>
       </div>
-    </div>
 
-    <!-- Right Controls -->
-    <div class="sq-tunes-player-right">
-      <sq-equalizer bars="5" variant="info"></sq-equalizer>
-      <button class="sq-tunes-ctrl-btn" title="Lyrics">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M4 6h16M4 12h16M4 18h12"/>
-        </svg>
-      </button>
-      <button class="sq-tunes-ctrl-btn" title="Queue">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="8" y1="6" x2="21" y2="6"/>
-          <line x1="8" y1="12" x2="21" y2="12"/>
-          <line x1="8" y1="18" x2="21" y2="18"/>
-          <line x1="3" y1="6" x2="3.01" y2="6"/>
-          <line x1="3" y1="12" x2="3.01" y2="12"/>
-          <line x1="3" y1="18" x2="3.01" y2="18"/>
-        </svg>
-      </button>
-      <div class="sq-tunes-volume">
-        <button class="sq-tunes-ctrl-btn" title="Volume">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+      <!-- Right Controls -->
+      <div class="sq-tunes-player-right">
+        <sq-equalizer bars="5" variant="info"></sq-equalizer>
+        <button class="sq-tunes-ctrl-btn" title="Lyrics">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M4 6h16M4 12h16M4 18h12"/>
           </svg>
         </button>
-        <input type="range" class="sq-tunes-volume-slider" min="0" max="1" step="0.01" value="0.7" />
+        <button class="sq-tunes-ctrl-btn" title="Queue">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="8" x2="21" y1="6" y2="6"/>
+            <line x1="8" x2="21" y1="12" y2="12"/>
+            <line x1="8" x2="21" y1="18" y2="18"/>
+            <line x1="3" x2="3.01" y1="6" y2="6"/>
+            <line x1="3" x2="3.01" y1="12" y2="12"/>
+            <line x1="3" x2="3.01" y1="18" y2="18"/>
+          </svg>
+        </button>
+        <div class="sq-tunes-volume">
+          <button class="sq-tunes-ctrl-btn" title="Volume">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+          </button>
+          <input class="sq-tunes-volume-slider" max="1" min="0" step="0.01" type="range" value="0.7"/>
+        </div>
+        <button class="sq-tunes-ctrl-btn" title="Fullscreen">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+        </button>
       </div>
-      <button class="sq-tunes-ctrl-btn" title="Fullscreen">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
-        </svg>
-      </button>
     </div>
   </div>
-</div>
 `;
 
 // ============================================================================

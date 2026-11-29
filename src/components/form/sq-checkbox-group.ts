@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 
 export interface CheckboxGroupOption {
   label: string;
@@ -61,7 +61,15 @@ export class SqCheckboxGroup extends LitElement {
     }
 
     input[type="checkbox"] {
-      display: none;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     .checkmark {
@@ -127,17 +135,14 @@ export class SqCheckboxGroup extends LitElement {
   @property({ type: String }) helperText = '';
   @property({ type: Array }) options: CheckboxGroupOption[] = [];
 
-  @state() private _internalValues: string[] = [];
-
   private get _displayValues() {
-    return this.values.length > 0 ? this.values : this._internalValues;
+    return this.values;
   }
 
   private _onToggle(optionValue: string, checked: boolean) {
     const values = checked
       ? [...this._displayValues, optionValue]
       : this._displayValues.filter(v => v !== optionValue);
-    this._internalValues = values;
     this.values = values;
     this.dispatchEvent(new CustomEvent('change', {
       detail: { values },
@@ -165,7 +170,7 @@ export class SqCheckboxGroup extends LitElement {
                     type="checkbox"
                     name=${this.name || this.label}
                     value=${option.value}
-                    ?checked=${isChecked}
+                    .checked=${isChecked}
                     ?disabled=${option.disabled || this.disabled}
                     @change=${(e: Event) => this._onToggle(option.value, (e.target as HTMLInputElement).checked)}
                   />

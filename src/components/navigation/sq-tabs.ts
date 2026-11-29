@@ -44,47 +44,69 @@ export class SqTabs extends LitElement {
 
   @property({ type: Number }) activeIndex = 0;
 
-  private _activeIndex = 0;
-
-  private _updateActive() {
-    if (!this.tabs.length) return;
-    this._activeIndex = Math.max(0, Math.min(this._activeIndex, this.tabs.length - 1));
+  updateActive() {
+    const requested = Number.isFinite(this.activeIndex) ? Math.trunc(this.activeIndex) : 0;
+    let index = Math.max(0, Math.min(requested, this.tabs.length - 1));
+    if (!this.tabs[index] || this.tabs[index].disabled) {
+      index = this.tabs.findIndex(tab => !tab.disabled);
+    }
+    if (this.activeIndex !== index) this.activeIndex = index;
     this.tabs.forEach((tab, i) => {
-      tab.active = i === this._activeIndex;
+      tab.active = i === index;
     });
     this.panels.forEach((panel, i) => {
-      panel.active = i === this._activeIndex;
+      panel.active = i === index;
     });
   }
 
   registerTab(tab: SqTab) {
     this.tabs = [...this.tabs, tab];
-    if (this.tabs.length === 1) {
-      this._updateActive();
-    }
   }
 
   registerPanel(panel: SqTabPanel) {
     this.panels = [...this.panels, panel];
-    this._updateActive();
   }
 
   selectTab(index: number) {
+    if (!this.tabs[index] || this.tabs[index].disabled || index === this.activeIndex) return;
     this.activeIndex = index;
+    this.updateActive();
     this.dispatchEvent(new CustomEvent('sq-change', { detail: { index } }));
   }
 
-  override willUpdate(changedProperties: Map<string, unknown>) {
-    super.willUpdate(changedProperties);
-    if (changedProperties.has('activeIndex')) {
-      this._activeIndex = this.activeIndex;
+  navigateTab(tab: SqTab, event: KeyboardEvent) {
+    const enabled = this.tabs.filter(item => !item.disabled);
+    const current = enabled.indexOf(tab);
+    if (current < 0) return;
+    let next: number;
+    switch (event.key) {
+      case 'ArrowRight':
+      case 'ArrowDown':
+        next = (current + 1) % enabled.length;
+        break;
+      case 'ArrowLeft':
+      case 'ArrowUp':
+        next = (current - 1 + enabled.length) % enabled.length;
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = enabled.length - 1;
+        break;
+      default:
+        return;
     }
+    event.preventDefault();
+    const target = enabled[next];
+    this.selectTab(this.tabs.indexOf(target));
+    target.focus();
   }
 
   override updated(changedProperties: Map<string, unknown>) {
     super.updated(changedProperties);
     if (changedProperties.has('activeIndex') || changedProperties.has('tabs') || changedProperties.has('panels')) {
-      this._updateActive();
+      this.updateActive();
     }
   }
 
@@ -94,7 +116,7 @@ export class SqTabs extends LitElement {
         <slot @slotchange=${this._onSlotChange}></slot>
       </div>
       <div class="panel">
-        <slot name="panel"></slot>
+        <slot name="panel" @slotchange=${this._onPanelSlotChange}></slot>
       </div>
     `;
   }
@@ -106,7 +128,15 @@ export class SqTabs extends LitElement {
       const assigned = defaultSlot.assignedElements() || [];
       this.tabs = assigned.filter((el): el is SqTab => el instanceof SqTab);
     }
-    this._updateActive();
+    this.updateActive();
+  }
+
+  private _onPanelSlotChange() {
+    const panelSlot = this.renderRoot.querySelector('slot[name="panel"]') as HTMLSlotElement | undefined;
+    if (panelSlot) {
+      this.panels = panelSlot.assignedElements().filter((el): el is SqTabPanel => el instanceof SqTabPanel);
+    }
+    this.updateActive();
   }
 }
 
@@ -143,6 +173,11 @@ export class SqTab extends LitElement {
 
     .tab:hover {
       color: var(--sq-fg-default);
+    }
+
+    .tab:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
     }
 
     :host([active]) .tab {
@@ -186,6 +221,7 @@ export class SqTab extends LitElement {
   `;
 
   @property({ type: Boolean, reflect: true }) active = false;
+  @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: String }) label = '';
   @property({ type: Number }) badge = 0;
 
@@ -207,6 +243,15 @@ export class SqTab extends LitElement {
     }
   }
 
+  override updated(changedProperties: Map<string, unknown>) {
+    super.updated(changedProperties);
+    if (changedProperties.has('disabled')) this.parent?.updateActive();
+  }
+
+  override focus(options?: FocusOptions) {
+    this.renderRoot.querySelector('button')?.focus(options);
+  }
+
   override render() {
     return html`
       <button
@@ -214,7 +259,9 @@ export class SqTab extends LitElement {
         role="tab"
         aria-selected=${this.active}
         tabindex=${this.active ? 0 : -1}
+        ?disabled=${this.disabled}
         @click=${this.handleClick}
+        @keydown=${(event: KeyboardEvent) => this.parent?.navigateTab(this, event)}
       >
         <slot name="icon"></slot>
         <slot>${this.label}</slot>

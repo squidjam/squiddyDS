@@ -14,7 +14,17 @@ export class SqRadio extends LitElement {
       padding: var(--sq-space-2) 0;
     }
     :host([disabled]) .wrapper { opacity: 0.4; pointer-events: none; }
-    input[type="radio"] { display: none; }
+    input[type="radio"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
     .radiomark {
       width: 20px;
       height: 20px;
@@ -68,7 +78,7 @@ export class SqRadio extends LitElement {
   override render() {
     return html`
       <label class="wrapper">
-        <input id=${this.id} type="radio" ?checked=${this.checked} ?disabled=${this.disabled} name=${this.name} value=${this.value} @change=${this._onChange} />
+        <input id=${this.id} type="radio" .checked=${this.checked} ?disabled=${this.disabled} name=${this.name} value=${this.value} @change=${this._onChange} />
         <span class="radiomark"></span>
         ${this.label ? html`<span class="label">${this.label}</span>` : ''}
       </label>
