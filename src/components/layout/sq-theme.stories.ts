@@ -4121,9 +4121,9 @@ export const PresetsDarkMode = () => html`
 
 export const NestedThemes = () => html`
   <h2>Nested Themes</h2>
-  <p>Nest <code>&lt;sq-theme&gt;</code> elements to create mixed light/dark regions and combine modifiers at different levels.</p>
+  <p>Nested themes inherit the nearest color mode. Set <code>sq-mode="dark"</code> or <code>sq-mode="light"</code> to create an explicit local boundary.</p>
 
-  <sq-theme sq-preset="vaporwave">
+  <sq-theme sq-preset="vaporwave" sq-mode="dark">
     <sq-card padded style="margin-bottom: 1.5rem;">
       <sq-heading size="sm">Vaporwave Outer Layer</sq-heading>
       <p>This card lives in the vaporwave preset. Everything inside inherits the gradient background and square corners.</p>
@@ -4139,6 +4139,14 @@ export const NestedThemes = () => html`
           <sq-heading size="sm">Nested Dark Mode</sq-heading>
           <p>This inner card switches to dark mode while keeping the vaporwave color palette.</p>
           <sq-button variant="primary">Dark Button</sq-button>
+        </sq-card>
+      </sq-theme>
+
+      <sq-theme sq-mode="light" style="margin-top: 1.5rem;">
+        <sq-card padded>
+          <sq-heading size="sm">Nested Light Boundary</sq-heading>
+          <p>This inner region stays light even when the surrounding theme is dark.</p>
+          <sq-button variant="primary">Light Button</sq-button>
         </sq-card>
       </sq-theme>
 
