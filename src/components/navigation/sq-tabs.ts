@@ -1,5 +1,7 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
+
+let tabsInstanceCount = 0;
 
 /**
  * Squiddy Tabs — covers: `<nav>` (tab list) + tab panels
@@ -37,12 +39,14 @@ export class SqTabs extends LitElement {
   `;
 
   @property({ type: String, reflect: true }) variant: 'line' | 'pill' = 'line';
+  @property({ type: String }) label = '';
 
   @query('.tabs') tabsContainer!: HTMLElement | null;
   @state() tabs: SqTab[] = [];
   @state() panels: SqTabPanel[] = [];
 
   @property({ type: Number }) activeIndex = 0;
+  private readonly instanceId = `sq-tabs-${++tabsInstanceCount}`;
 
   updateActive() {
     const requested = Number.isFinite(this.activeIndex) ? Math.trunc(this.activeIndex) : 0;
@@ -52,7 +56,17 @@ export class SqTabs extends LitElement {
     }
     if (this.activeIndex !== index) this.activeIndex = index;
     this.tabs.forEach((tab, i) => {
+      const panel = this.panels[i];
+      const tabId = tab.id || `${this.instanceId}-tab-${i}`;
+      tab.tabId = tabId;
+      tab.panelId = panel ? panel.id || `${this.instanceId}-panel-${i}` : '';
+      if (panel) {
+        panel.tabId = tabId;
+        panel.panelId = tab.panelId;
+        panel.syncAccessibility();
+      }
       tab.active = i === index;
+      tab.syncAccessibility();
     });
     this.panels.forEach((panel, i) => {
       panel.active = i === index;
@@ -112,7 +126,7 @@ export class SqTabs extends LitElement {
 
   override render() {
     return html`
-      <div class="tabs ${this.variant}" role="tablist">
+      <div class="tabs ${this.variant}" role="tablist" aria-label=${this.label || nothing}>
         <slot @slotchange=${this._onSlotChange}></slot>
       </div>
       <div class="panel">
@@ -175,9 +189,10 @@ export class SqTab extends LitElement {
       color: var(--sq-fg-default);
     }
 
-    .tab:disabled {
+    :host([disabled]) .tab {
       opacity: 0.4;
       cursor: not-allowed;
+      pointer-events: none;
     }
 
     :host([active]) .tab {
@@ -185,7 +200,7 @@ export class SqTab extends LitElement {
       border-bottom-color: var(--sq-accent-primary);
     }
 
-    .tab:focus-visible {
+    :host(:focus-visible) .tab {
       outline: 2px solid var(--sq-border-focus);
       outline-offset: 2px;
     }
@@ -224,18 +239,11 @@ export class SqTab extends LitElement {
   @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: String }) label = '';
   @property({ type: Number }) badge = 0;
+  @property({ type: String }) tabId = '';
+  @property({ type: String }) panelId = '';
 
   private parent?: SqTabs;
 
-  override connectedCallback() {
-    super.connectedCallback();
-    this.parent = this.closest('sq-tabs') || undefined;
-    this.parent?.registerTab(this);
-    // Mark pill variant tabs for CSS selector
-    if (this.parent?.variant === 'pill') {
-      this.classList.add('pill-tab');
-    }
-  }
   private handleClick() {
     const index = this.parent?.tabs.indexOf(this) ?? -1;
     if (index >= 0 && this.parent) {
@@ -243,30 +251,58 @@ export class SqTab extends LitElement {
     }
   }
 
+  private handleKeydown = (event: KeyboardEvent) => {
+    if (event.target !== this || this.disabled) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.handleClick();
+    }
+    this.parent?.navigateTab(this, event);
+  };
+
+  syncAccessibility() {
+    this.setAttribute('role', 'tab');
+    if (this.tabId && this.id !== this.tabId) this.id = this.tabId;
+    this.setAttribute('aria-selected', String(this.active));
+    this.setAttribute('tabindex', this.active && !this.disabled ? '0' : '-1');
+    this.setAttribute('aria-disabled', String(this.disabled));
+    if (this.panelId) this.setAttribute('aria-controls', this.panelId);
+    else this.removeAttribute('aria-controls');
+    const accessibleName = this.label || this.textContent?.trim();
+    if (accessibleName) this.setAttribute('aria-label', accessibleName);
+    else this.removeAttribute('aria-label');
+  }
+
   override updated(changedProperties: Map<string, unknown>) {
     super.updated(changedProperties);
+    this.syncAccessibility();
     if (changedProperties.has('disabled')) this.parent?.updateActive();
   }
 
   override focus(options?: FocusOptions) {
-    this.renderRoot.querySelector('button')?.focus(options);
+    if (!this.disabled) super.focus(options);
+  }
+
+  override connectedCallback() {
+    super.connectedCallback();
+    this.addEventListener('keydown', this.handleKeydown);
+    this.parent = this.closest('sq-tabs') || undefined;
+    this.parent?.registerTab(this);
+    if (this.parent?.variant === 'pill') this.classList.add('pill-tab');
+  }
+
+  override disconnectedCallback() {
+    this.removeEventListener('keydown', this.handleKeydown);
+    super.disconnectedCallback();
   }
 
   override render() {
     return html`
-      <button
-        class="tab"
-        role="tab"
-        aria-selected=${this.active}
-        tabindex=${this.active ? 0 : -1}
-        ?disabled=${this.disabled}
-        @click=${this.handleClick}
-        @keydown=${(event: KeyboardEvent) => this.parent?.navigateTab(this, event)}
-      >
+      <div class="tab" role="presentation" @click=${this.handleClick}>
         <slot name="icon"></slot>
         <slot>${this.label}</slot>
         ${this.badge > 0 ? html`<span class="badge">${this.badge}</span>` : ''}
-      </button>
+      </div>
     `;
   }
 }
@@ -286,6 +322,8 @@ export class SqTabPanel extends LitElement {
   `;
 
   @property({ type: Boolean, reflect: true }) active = false;
+  @property({ type: String }) panelId = '';
+  @property({ type: String }) tabId = '';
 
   private parent?: SqTabs;
 
@@ -294,6 +332,20 @@ export class SqTabPanel extends LitElement {
     this.parent = this.closest('sq-tabs') || undefined;
     this.parent?.registerPanel(this);
   }
+
+  syncAccessibility() {
+    this.setAttribute('role', 'tabpanel');
+    if (this.panelId && this.id !== this.panelId) this.id = this.panelId;
+    if (this.tabId) this.setAttribute('aria-labelledby', this.tabId);
+    else this.removeAttribute('aria-labelledby');
+    this.setAttribute('tabindex', '0');
+  }
+
+  override updated(changedProperties: Map<string, unknown>) {
+    super.updated(changedProperties);
+    this.syncAccessibility();
+  }
+
   override render() {
     return html`<slot></slot>`;
   }

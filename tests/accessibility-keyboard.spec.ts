@@ -192,6 +192,8 @@ test('tabs use roving focus with automatic selection, wrapping and disabled skip
   await page.keyboard.press('End');
   expect(await page.evaluate(() => (window as any).tabChanges)).toEqual([2, 0, 2, 0, 2]);
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('tabpanel', { name: 'Last' })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'After' })).toBeFocused();
 });
 
@@ -232,4 +234,33 @@ test('tabs preserve an initial selected index and reconcile removal', async ({ p
   await page.locator('sq-tab-panel').nth(2).evaluate(el => el.remove());
   await expect(page.getByRole('tab', { name: 'Second' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('sq-tab-panel').nth(1)).toBeVisible();
+});
+
+test('tabs expose a named tablist and labelled panels to accessibility APIs', async ({ page }) => {
+  await page.evaluate(() => {
+    document.body.innerHTML = `
+      <sq-tabs label="Account sections">
+        <sq-tab label="Profile"></sq-tab>
+        <sq-tab label="Security"></sq-tab>
+        <sq-tab-panel slot="panel">Profile settings</sq-tab-panel>
+        <sq-tab-panel slot="panel">Security settings</sq-tab-panel>
+      </sq-tabs>`;
+  });
+
+  const tablist = page.getByRole('tablist', { name: 'Account sections' });
+  const profileTab = page.getByRole('tab', { name: 'Profile' });
+  const profilePanel = page.getByRole('tabpanel', { name: 'Profile' });
+  await expect(tablist).toBeVisible();
+  await expect(profilePanel).toBeVisible();
+  await expect(profileTab).toHaveAttribute('aria-controls', await profilePanel.getAttribute('id') ?? '');
+  await expect(profilePanel).toHaveAttribute('aria-labelledby', await profileTab.getAttribute('id') ?? '');
+
+  await page.keyboard.press('Tab');
+  await expect(profileTab).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  const securityTab = page.getByRole('tab', { name: 'Security' });
+  const securityPanel = page.getByRole('tabpanel', { name: 'Security' });
+  await expect(securityTab).toHaveAttribute('aria-selected', 'true');
+  await expect(securityPanel).toBeVisible();
+  await expect(profilePanel).toBeHidden();
 });

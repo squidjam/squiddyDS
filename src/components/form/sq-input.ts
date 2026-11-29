@@ -63,12 +63,12 @@ export class SqInput extends LitElement {
   @property({ type: String }) type = 'text';
   @property({ type: String }) placeholder = '';
   @property({ type: String }) value = '';
-  @property({ type: String }) helperText = '';
+  @property({ type: String, attribute: 'helper-text' }) helperText = '';
   @property({ type: String }) error = '';
   @property({ type: Boolean }) disabled = false;
   @property({ type: Boolean }) required = false;
-  @property({ type: String }) leadingIcon = '';
-  @property({ type: String }) trailingIcon = '';
+  @property({ type: String, attribute: 'leading-icon' }) leadingIcon = '';
+  @property({ type: String, attribute: 'trailing-icon' }) trailingIcon = '';
 
   private _onInput(e: Event) {
     this.value = (e.target as HTMLInputElement).value;

@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+});
+
 // sq-input tests
 test.describe('sq-input', () => {
   test.beforeEach(async ({ page }) => {
@@ -28,8 +32,8 @@ test.describe('sq-input', () => {
     const types = ['text', 'email', 'password', 'number', 'tel', 'url', 'search'];
     
     for (const type of types) {
-      await page.locator('#container').evaluate((t) => {
-        document.querySelector('#container')!.innerHTML = `<sq-input type="${t}" label="${t}"></sq-input>`;
+      await page.locator('#container').evaluate((container, inputType) => {
+        container.innerHTML = `<sq-input type="${inputType}" label="${inputType}"></sq-input>`;
       }, type);
       await page.waitForTimeout(100);
 
@@ -685,7 +689,7 @@ test.describe('sq-color-picker', () => {
     await picker.click();
     await page.waitForTimeout(200);
 
-    const panel = page.locator('.color-panel');
+    const panel = page.locator('sq-color-picker .dropdown');
     await expect(panel).toBeVisible();
   });
 
@@ -695,8 +699,9 @@ test.describe('sq-color-picker', () => {
     });
     await page.waitForTimeout(100);
 
-    const swatch = page.locator('.color-swatch');
+    const swatch = page.locator('sq-color-picker .color-preview');
     await expect(swatch).toBeVisible();
+    await expect(swatch).toHaveCSS('background-color', 'rgb(255, 0, 0)');
   });
 
   test('shows color value in hex format', async ({ page }) => {
@@ -728,33 +733,26 @@ test.describe('sq-color-picker', () => {
     await expect(pickerEl).toBeVisible();
   });
 
-  test('emits change event on color selection', async ({ page }) => {
+  test('emits color-change event on color selection', async ({ page }) => {
     await page.locator('#container').evaluate(el => {
       el.innerHTML = '<sq-color-picker value="#3b82f6"></sq-color-picker>';
     });
     await page.waitForTimeout(100);
 
     const picker = page.locator('sq-color-picker');
-    await picker.click();
-    await page.waitForTimeout(200);
-
-    const changeEventPromise = page.evaluate(() => {
-      return new Promise(resolve => {
+    const colorChangeEventPromise = page.evaluate(() => {
+      return new Promise<string>(resolve => {
         const el = document.querySelector('sq-color-picker');
-        el.addEventListener('change', (e) => {
-          resolve({ value: e.detail.value });
+        el.addEventListener('color-change', (event) => {
+          resolve((event as CustomEvent<{ value: string }>).detail.value);
         }, { once: true });
       });
     });
 
-    const nativeInput = page.locator('input[type="color"]');
-    await nativeInput.click();
-    await page.waitForTimeout(100);
+    await picker.click();
+    await page.locator('sq-color-picker .color-swatch[aria-label="#ef4444"]').click();
 
-    const result = await changeEventPromise.catch(() => null);
-    if (result) {
-      expect(result.value).toBeDefined();
-    }
+    expect(await colorChangeEventPromise).toBe('#ef4444');
   });
 
   test('shows recent color history', async ({ page }) => {
@@ -824,7 +822,7 @@ test.describe('sq-date-picker', () => {
     await picker.click();
     await page.waitForTimeout(200);
 
-    const calendar = page.locator('.calendar');
+    const calendar = page.locator('sq-date-picker .dropdown');
     await expect(calendar).toBeVisible();
   });
 
@@ -896,11 +894,12 @@ test.describe('sq-date-picker', () => {
     await picker.click();
     await page.waitForTimeout(200);
 
-    const nextBtn = page.locator('.next-month-btn');
+    const monthTitle = page.locator('sq-date-picker .calendar-title');
+    const currentMonth = await monthTitle.innerText();
+    const nextBtn = page.locator('sq-date-picker button[aria-label="Next month"]');
     await nextBtn.click();
-    await page.waitForTimeout(200);
 
-    await expect(picker).toBeVisible();
+    await expect(monthTitle).not.toHaveText(currentMonth);
   });
 
   test('navigates to previous month', async ({ page }) => {
@@ -913,14 +912,15 @@ test.describe('sq-date-picker', () => {
     await picker.click();
     await page.waitForTimeout(200);
 
-    const prevBtn = page.locator('.prev-month-btn');
+    const monthTitle = page.locator('sq-date-picker .calendar-title');
+    const currentMonth = await monthTitle.innerText();
+    const prevBtn = page.locator('sq-date-picker button[aria-label="Previous month"]');
     await prevBtn.click();
-    await page.waitForTimeout(200);
 
-    await expect(picker).toBeVisible();
+    await expect(monthTitle).not.toHaveText(currentMonth);
   });
 
-  test('emits change event on date selection', async ({ page }) => {
+  test('emits date-change event on date selection', async ({ page }) => {
     await page.locator('#container').evaluate(el => {
       el.innerHTML = '<sq-date-picker></sq-date-picker>';
     });
@@ -930,23 +930,19 @@ test.describe('sq-date-picker', () => {
     await picker.click();
     await page.waitForTimeout(200);
 
-    const changeEventPromise = page.evaluate(() => {
-      return new Promise(resolve => {
+    const dateChangeEventPromise = page.evaluate(() => {
+      return new Promise<string>(resolve => {
         const el = document.querySelector('sq-date-picker');
-        el.addEventListener('change', (e) => {
-          resolve({ value: e.detail.value });
+        el.addEventListener('date-change', (event) => {
+          resolve((event as CustomEvent<{ value: string }>).detail.value);
         }, { once: true });
       });
     });
 
-    const dayBtn = page.locator('.calendar-day').nth(10);
+    const dayBtn = page.locator('sq-date-picker .calendar-day:not([other-month]):not([disabled])').first();
     await dayBtn.click();
-    await page.waitForTimeout(200);
 
-    const result = await changeEventPromise.catch(() => null);
-    if (result) {
-      expect(result.value).toBeDefined();
-    }
+    expect(await dateChangeEventPromise).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
   test('supports custom format', async ({ page }) => {
@@ -972,7 +968,7 @@ test.describe('sq-date-picker', () => {
     await page.locator('#container').click();
     await page.waitForTimeout(200);
 
-    const calendar = page.locator('.calendar');
+    const calendar = page.locator('sq-date-picker .dropdown');
     await expect(calendar).not.toBeVisible();
   });
 });
@@ -1017,10 +1013,10 @@ test.describe('sq-date-range', () => {
     await page.waitForTimeout(100);
 
     const range = page.locator('sq-date-range');
-    await range.click();
+    await range.locator('input').first().click();
     await page.waitForTimeout(200);
 
-    const calendar = page.locator('.calendar');
+    const calendar = page.locator('sq-date-range .dropdown');
     await expect(calendar).toBeVisible();
   });
 
@@ -1031,7 +1027,7 @@ test.describe('sq-date-range', () => {
     await page.waitForTimeout(100);
 
     const range = page.locator('sq-date-range');
-    await range.click();
+    await range.locator('input').first().click();
     await page.waitForTimeout(200);
 
     const presets = page.locator('.preset-btn');
@@ -1065,31 +1061,30 @@ test.describe('sq-date-range', () => {
     await page.waitForTimeout(100);
 
     const range = page.locator('sq-date-range');
-    await range.click();
+    await range.locator('input').first().click();
     await page.waitForTimeout(200);
 
     const rangeChangeEventPromise = page.evaluate(() => {
-      return new Promise(resolve => {
+      return new Promise<{ start: string; end: string }>(resolve => {
         const el = document.querySelector('sq-date-range');
-        el.addEventListener('range-change', (e) => {
-          resolve({ start: e.detail.start, end: e.detail.end });
-        }, { once: true });
+        el.addEventListener('range-change', (event) => {
+          const detail = (event as CustomEvent<{ start: string; end: string }>).detail;
+          if (detail.end) resolve(detail);
+        });
       });
     });
 
-    const dayBtn = page.locator('.calendar-day').nth(5);
+    const dayButtons = page.locator('sq-date-range .calendar-day:not([other-month]):not([disabled])');
+    const dayBtn = dayButtons.first();
     await dayBtn.click();
-    await page.waitForTimeout(100);
 
-    const dayBtn2 = page.locator('.calendar-day').nth(10);
+    const dayBtn2 = dayButtons.nth(2);
     await dayBtn2.click();
-    await page.waitForTimeout(200);
 
-    const result = await rangeChangeEventPromise.catch(() => null);
-    if (result) {
-      expect(result.start).toBeDefined();
-      expect(result.end).toBeDefined();
-    }
+    const result = await rangeChangeEventPromise;
+    expect(result.start).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(result.end).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(result.start <= result.end).toBe(true);
   });
 
   test('supports clearable', async ({ page }) => {
@@ -1109,7 +1104,7 @@ test.describe('sq-date-range', () => {
     await page.waitForTimeout(100);
 
     const range = page.locator('sq-date-range');
-    await range.click();
+    await range.locator('input').first().click();
     await page.waitForTimeout(200);
 
     const todayBtn = page.locator('.calendar-footer button');
