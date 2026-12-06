@@ -32,6 +32,12 @@ const config: StorybookConfig = {
     },
   ],
   framework: '@storybook/web-components-vite',
+  viteFinal: async (config, { configType }) => {
+    if (configType === 'PRODUCTION') {
+      config.base = '/squiddyDS/';
+    }
+    return config;
+  },
 };
 
 export default config;
