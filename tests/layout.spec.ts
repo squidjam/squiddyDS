@@ -344,6 +344,8 @@ test.describe('sq-theme', () => {
       <script type="module">
         import '/src/components/layout/sq-theme.js';
         import '/src/components/interactive/sq-button.js';
+        import '/src/components/form/sq-input.js';
+        import '/src/components/navigation/sq-link.js';
       </script>
       <div id="container"></div>
     `);
@@ -476,7 +478,10 @@ test.describe('sq-theme', () => {
       await Promise.all(Array.from(container.querySelectorAll('sq-theme, sq-button'), el => (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete));
 
       const luminance = (color: string) => {
-        const values = color.match(/[\d.]+/g)!.slice(0, 3).map(Number).map(value => {
+        const values = (color.startsWith('#')
+          ? [color.slice(1, 3), color.slice(3, 5), color.slice(5, 7)].map(value => Number.parseInt(value, 16))
+          : color.match(/[\d.]+/g)!.slice(0, 3).map(Number)
+        ).map(value => {
           const channel = value / 255;
           return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
         });
@@ -506,5 +511,94 @@ test.describe('sq-theme', () => {
     });
 
     expect(failures).toEqual([]);
+  });
+
+  test('pink light text and controls meet WCAG AA contrast without changing dark mode', async ({ page }) => {
+    const result = await page.evaluate(async () => {
+      const container = document.getElementById('container')!;
+      container.innerHTML = `
+        <sq-theme id="pink-light" sq-theme="pink" sq-mode="light">
+          <sq-button variant="primary">Primary</sq-button>
+          <sq-input label="Input" placeholder="Placeholder"></sq-input>
+          <sq-link id="pink-link" href="#pink-link">Link</sq-link>
+        </sq-theme>
+        <sq-theme id="pink-dark" sq-theme="pink" sq-mode="dark"></sq-theme>
+        <sq-theme sq-mode="dark">
+          <sq-theme id="pink-inherited-dark" sq-theme="pink"></sq-theme>
+        </sq-theme>`;
+      await Promise.all(Array.from(container.querySelectorAll('sq-theme, sq-button, sq-input, sq-link'), el => (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete));
+
+      const luminance = (color: string) => {
+        const values = (color.startsWith('#')
+          ? [color.slice(1, 3), color.slice(3, 5), color.slice(5, 7)].map(value => Number.parseInt(value, 16))
+          : color.match(/[\d.]+/g)!.slice(0, 3).map(Number)
+        ).map(value => {
+          const channel = value / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
+      };
+      const contrast = (foreground: string, background: string) => {
+        const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+        return (values[0] + 0.05) / (values[1] + 0.05);
+      };
+      const readToken = (id: string, token: string) => {
+        const theme = document.getElementById(id)!;
+        const wrapper = theme.shadowRoot!.querySelector('.theme-wrapper')!;
+        return getComputedStyle(wrapper).getPropertyValue(token).trim();
+      };
+      const button = document.querySelector('#pink-light sq-button')!.shadowRoot!.querySelector('button')!;
+      const buttonStyles = getComputedStyle(button);
+      const input = document.querySelector('#pink-light sq-input')!.shadowRoot!.querySelector('.input-row')!;
+      const inputStyles = getComputedStyle(input);
+      const placeholderColor = getComputedStyle(input.querySelector('input')!, '::placeholder').color;
+      const link = document.getElementById('pink-link')!.shadowRoot!.querySelector('a')!;
+      const linkStyles = getComputedStyle(link);
+
+      return {
+        mutedOnDefault: contrast(readToken('pink-light', '--sq-fg-muted'), readToken('pink-light', '--sq-bg-default')),
+        mutedOnSubtle: contrast(readToken('pink-light', '--sq-fg-muted'), readToken('pink-light', '--sq-bg-subtle')),
+        primaryButton: contrast(buttonStyles.color, buttonStyles.backgroundColor),
+        inputBorder: contrast(inputStyles.borderLeftColor, inputStyles.backgroundColor),
+        inputPlaceholder: contrast(placeholderColor, inputStyles.backgroundColor),
+        link: contrast(linkStyles.color, readToken('pink-light', '--sq-bg-default')),
+        darkMuted: readToken('pink-dark', '--sq-fg-muted'),
+        darkAccent: readToken('pink-dark', '--sq-accent-primary'),
+        inheritedDarkMuted: readToken('pink-inherited-dark', '--sq-fg-muted'),
+        inheritedDarkAccent: readToken('pink-inherited-dark', '--sq-accent-primary'),
+      };
+    });
+
+    expect(result.mutedOnDefault).toBeGreaterThanOrEqual(4.5);
+    expect(result.mutedOnSubtle).toBeGreaterThanOrEqual(4.5);
+    expect(result.primaryButton).toBeGreaterThanOrEqual(4.5);
+    expect(result.inputBorder).toBeGreaterThanOrEqual(3);
+    expect(result.inputPlaceholder).toBeGreaterThanOrEqual(4.5);
+    expect(result.link).toBeGreaterThanOrEqual(4.5);
+    expect(result.darkMuted).toBe('#CC5490');
+    expect(result.darkAccent).toBe('#FF69B4');
+    expect(result.inheritedDarkMuted).toBe('#CC5490');
+    expect(result.inheritedDarkAccent).toBe('#FF69B4');
+
+    await page.locator('#pink-link a').hover();
+    await expect.poll(() => page.locator('#pink-link').evaluate(link => getComputedStyle(link.shadowRoot!.querySelector('a')!).color)).toBe('rgb(142, 31, 88)');
+    const hoverContrast = await page.locator('#pink-link').evaluate(link => {
+      const luminance = (color: string) => {
+        const values = (color.startsWith('#')
+          ? [color.slice(1, 3), color.slice(3, 5), color.slice(5, 7)].map(value => Number.parseInt(value, 16))
+          : color.match(/[\d.]+/g)!.slice(0, 3).map(Number)
+        ).map(value => {
+          const channel = value / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
+      };
+      const styles = getComputedStyle(link.shadowRoot!.querySelector('a')!);
+      const wrapper = document.getElementById('pink-light')!.shadowRoot!.querySelector('.theme-wrapper')!;
+      const background = getComputedStyle(wrapper).getPropertyValue('--sq-bg-default').trim();
+      const values = [luminance(styles.color), luminance(background)].sort((a, b) => b - a);
+      return (values[0] + 0.05) / (values[1] + 0.05);
+    });
+    expect(hoverContrast).toBeGreaterThanOrEqual(4.5);
   });
 });

@@ -52,7 +52,7 @@ export class SqInput extends LitElement {
       color: var(--sq-fg-default);
       outline: none;
     }
-    input::placeholder { color: var(--sq-fg-muted); opacity: 0.6; }
+    input::placeholder { color: var(--sq-fg-muted); opacity: 1; }
     .icon { color: var(--sq-fg-muted); flex-shrink: 0; }
     .helper { font-size: var(--sq-text-xs); color: var(--sq-fg-muted); }
     .error-msg { font-size: var(--sq-text-xs); color: var(--sq-color-danger); }

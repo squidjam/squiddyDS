@@ -393,36 +393,37 @@ export class SqTheme extends LitElement {
 
     /* ======================================================================
        THEME: pink — based on Heart Pink #FF69B4
-       Accessible variations: darker for text (#CC5490), lighter for backgrounds
+       Accessible variation: darker for text (#A12663), lighter for backgrounds
        ====================================================================== */
     :host([sq-theme="pink"]) .theme-wrapper {
       --sq-bg-default: #FFF0F7;
       --sq-bg-surface: #FFFFFF;
       --sq-bg-elevated: #FFFFFF;
-      --sq-bg-inverse: #CC5490;
+      --sq-bg-inverse: #A12663;
       --sq-bg-overlay: rgba(204, 84, 144, 0.4);
       --sq-bg-subtle: #F4C4E0;
       --sq-bg-header: #F4C4E0;
 
       --sq-fg-default: #1A1A1A;
-      --sq-fg-muted: #CC5490;
+      --sq-fg-muted: #A12663;
       --sq-fg-inverse: #FFFFFF;
-      --sq-fg-link: #CC5490;
-      --sq-fg-link-hover: #FF69B4;
+      --sq-fg-link: #A12663;
+      --sq-fg-link-hover: #8E1F58;
 
-      --sq-border-default: #FF69B4;
+      --sq-border-default: #A12663;
       --sq-border-subtle: rgba(255, 105, 180, 0.2);
-      --sq-border-focus: #FF69B4;
+      --sq-border-focus: #A12663;
 
-      --sq-accent-primary: #FF69B4;
-      --sq-accent-primary-hover: #E65FA2;
-      --sq-accent-primary-active: #CC5490;
+      --sq-accent-primary: #A12663;
+      --sq-accent-primary-hover: #8E1F58;
+      --sq-accent-primary-active: #751445;
       --sq-accent-primary-light: rgba(255, 105, 180, 0.1);
       --sq-accent-primary-light-hover: rgba(255, 105, 180, 0.18);
     }
 
     /* Pink — Dark Mode */
     :host([sq-theme="pink"][sq-mode="dark"]) .theme-wrapper,
+    :host([sq-theme="pink"][data-effective-mode="dark"]) .theme-wrapper,
     :host([sq-theme="pink"]) .theme-wrapper[sq-mode="dark"] {
       --sq-bg-default: #1A0F18;
       --sq-bg-surface: #2D1B26;
@@ -1083,7 +1084,7 @@ export class SqTheme extends LitElement {
     /* Nested mode fallbacks keep the nearest light/dark boundary local while
        allowing the active theme's accent tokens to continue inheriting. */
     :host([sq-mode="dark"]:not([sq-theme]):not([sq-preset])) .theme-wrapper,
-    :host([data-effective-mode="dark"]:not([sq-mode="dark"])) .theme-wrapper {
+    :host([data-effective-mode="dark"]:not([sq-mode="dark"]):not([sq-theme="pink"])) .theme-wrapper {
       --sq-bg-gradient: none;
       --sq-bg-default: #1A0F23;
       --sq-bg-surface: #2D1B26;
