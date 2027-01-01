@@ -389,5 +389,10 @@
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "vite-plugin-dts": "^5.1.2"
+  },
+  "overrides": {
+    "koa": "3.3.1",
+    "ua-parser-js": "1.0.42",
+    "ws": "8.23.4"
   }
 }
