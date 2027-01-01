@@ -143,6 +143,10 @@ export class SqDrawer extends LitElement {
       gap: var(--sq-space-3);
       flex-shrink: 0;
     }
+
+    .footer[hidden] {
+      display: none;
+    }
   `;
 
   @property({ type: Boolean }) open = false;
@@ -154,6 +158,7 @@ export class SqDrawer extends LitElement {
   @property({ type: Boolean }) closeOnEscape = true;
 
   @state() private _hasHeaderSlot = false;
+  @state() private _hasFooterContent = false;
 
   override connectedCallback() {
     super.connectedCallback();
@@ -218,6 +223,10 @@ export class SqDrawer extends LitElement {
     this.setAttribute('open', '');
   }
 
+  private _onFooterSlotChange(e: Event) {
+    this._hasFooterContent = (e.target as HTMLSlotElement).assignedElements().length > 0;
+  }
+
   override render() {
     return html`
       <div class="overlay" @click=${this._onOverlayClick} aria-hidden="true"></div>
@@ -231,7 +240,9 @@ export class SqDrawer extends LitElement {
           </div>
         ` : ''}
         <div class="body"><slot></slot></div>
-        <div class="footer"><slot name="footer"></slot></div>
+        <div class="footer" ?hidden=${!this._hasFooterContent}>
+          <slot name="footer" @slotchange=${this._onFooterSlotChange}></slot>
+        </div>
       </div>
     `;
   }

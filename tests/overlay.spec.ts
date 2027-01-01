@@ -239,4 +239,20 @@ test.describe('sq-drawer', () => {
     expect(position.bottom).toBe('0px');
     expect(position.bottomEdge).toBe(position.viewportHeight);
   });
+
+  test('shows the footer container only while its slot has content', async ({ page }) => {
+    await page.locator('#container').evaluate(el => {
+      el.innerHTML = '<sq-drawer open label="Footer">Content</sq-drawer>';
+    });
+    const drawer = page.locator('sq-drawer');
+    const footer = drawer.locator('.footer');
+    await expect(drawer.locator('.body')).toBeVisible();
+    await expect(footer).toBeHidden();
+
+    await drawer.evaluate(el => el.insertAdjacentHTML('beforeend', '<button slot="footer">Confirm</button>'));
+    await expect(footer).toBeVisible();
+
+    await drawer.evaluate(el => el.querySelector('[slot="footer"]')!.remove());
+    await expect(footer).toBeHidden();
+  });
 });

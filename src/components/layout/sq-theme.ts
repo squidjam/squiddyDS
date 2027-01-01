@@ -1122,6 +1122,7 @@ export class SqTheme extends LitElement {
       --sq-color-warning: #B45309;
       --sq-color-danger: #B42318;
       --sq-color-info: #2563EB;
+      --sq-fg-on-semantic: #FFFFFF;
       background: var(--sq-bg-default);
     }
 
@@ -1236,6 +1237,7 @@ export class SqTheme extends LitElement {
       --sq-color-warning: #B45309;
       --sq-color-danger: #B42318;
       --sq-color-info: #2563EB;
+      --sq-fg-on-semantic: #FFFFFF;
 
       /* Square corners */
       --sq-radius-none: 0px;
@@ -1321,6 +1323,7 @@ export class SqTheme extends LitElement {
       --sq-color-warning: #B45309;
       --sq-color-danger: #B42318;
       --sq-color-info: #2563EB;
+      --sq-fg-on-semantic: #FFFFFF;
 
       /* Soft corners */
       --sq-radius-none: 0px;
@@ -1406,6 +1409,7 @@ export class SqTheme extends LitElement {
       --sq-color-warning: #B45309;
       --sq-color-danger: #B42318;
       --sq-color-info: #2563EB;
+      --sq-fg-on-semantic: #FFFFFF;
 
       /* Soft corners */
       --sq-radius-none: 0px;

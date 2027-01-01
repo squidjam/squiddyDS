@@ -506,12 +506,12 @@ test.describe('sq-theme', () => {
         const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
         return (values[0] + 0.05) / (values[1] + 0.05);
       };
-      const wrapper = theme.shadowRoot!.querySelector('.theme-wrapper')!;
-      const wrapperStyles = getComputedStyle(wrapper);
+      // The nested wrapper is transparent, so text is painted over the outer wrapper.
+      const paintedStyles = getComputedStyle(theme.parentElement!.shadowRoot!.querySelector('.theme-wrapper')!);
       const muted = theme.querySelector('#red-muted')!;
       const danger = theme.querySelector('#red-danger')!.shadowRoot!.querySelector('button')!;
       return {
-        muted: ratio(getComputedStyle(muted).color, wrapperStyles.backgroundColor),
+        muted: ratio(getComputedStyle(muted).color, paintedStyles.backgroundColor),
         danger: ratio(getComputedStyle(danger).color, getComputedStyle(danger).backgroundColor),
       };
     });
@@ -536,6 +536,51 @@ test.describe('sq-theme', () => {
     });
     expect(blueButtonContrast).toBeGreaterThanOrEqual(4.5);
   });
+
+  for (const scheme of ['explicit', 'system']) {
+    test(`semantic button states stay readable in ${scheme} dark mode`, async ({ page }) => {
+      if (scheme === 'system') await page.emulateMedia({ colorScheme: 'dark' });
+      await page.evaluate(scheme => {
+        const root = document.documentElement;
+        if (scheme === 'explicit') root.setAttribute('sq-mode', 'dark');
+        root.style.setProperty('--sq-transition-color', 'none');
+        const buttons = (scope: string) => ['danger', 'success', 'warning', 'info']
+          .map(variant => `<sq-button variant="${variant}" data-scope="${scope}">${scope} ${variant}</sq-button>`).join('');
+        document.getElementById('container')!.innerHTML = `
+          ${buttons('global')}
+          <sq-theme sq-mode="dark">
+            ${buttons('mode-only')}
+            <sq-theme sq-theme="red">${buttons('nested-red')}</sq-theme>
+          </sq-theme>
+          <sq-theme sq-preset="ocean" sq-mode="dark">${buttons('preset')}</sq-theme>`;
+      }, scheme);
+
+      const hosts = page.locator('sq-button');
+      await expect(hosts).toHaveCount(16);
+      for (const host of await hosts.all()) {
+        const button = host.locator('button');
+        const ratio = () => button.evaluate(el => {
+          const luminance = (color: string) => {
+            const values = color.match(/[\d.]+/g)!.slice(0, 3).map(Number).map(value => {
+              const channel = value / 255;
+              return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+            });
+            return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
+          };
+          const styles = getComputedStyle(el);
+          const values = [luminance(styles.color), luminance(styles.backgroundColor)].sort((a, b) => b - a);
+          return (values[0] + 0.05) / (values[1] + 0.05);
+        });
+        const name = (await host.textContent())!;
+        expect(await ratio(), `${name} default`).toBeGreaterThanOrEqual(4.5);
+        await button.hover();
+        expect(await ratio(), `${name} hover`).toBeGreaterThanOrEqual(4.5);
+        await page.mouse.down();
+        expect(await ratio(), `${name} active`).toBeGreaterThanOrEqual(4.5);
+        await page.mouse.up();
+      }
+    });
+  }
 
   test('preset text and button states maintain WCAG AA contrast', async ({ page }) => {
     const failures = await page.evaluate(async () => {

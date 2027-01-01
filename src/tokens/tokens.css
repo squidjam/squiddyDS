@@ -129,7 +129,7 @@ html[sq-mode="dark"],
   --sq-fg-default: #F0ABFC;
   --sq-fg-muted: #BB5DAF;
   --sq-fg-inverse: #1A0F23;
-  --sq-fg-on-semantic: #FFFFFF;
+  --sq-fg-on-semantic: #1A0F23;
   --sq-fg-link: #F0ABFC;
   --sq-fg-link-hover: #D946EF;
 
@@ -177,6 +177,7 @@ html[sq-mode="dark"],
     --sq-fg-default: #F0ABFC;
     --sq-fg-muted: #BB5DAF;
     --sq-fg-inverse: #1A0F23;
+    --sq-fg-on-semantic: #1A0F23;
     --sq-fg-link: #F0ABFC;
     --sq-fg-link-hover: #D946EF;
     --sq-border-default: rgba(217, 70, 239, 0.3);

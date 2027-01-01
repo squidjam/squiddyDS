@@ -134,10 +134,12 @@ export class SqButton extends LitElement {
     button[variant="danger"]:hover {
       background: #9A1D15;
       border-color: #9A1D15;
+      color: #FFFFFF;
     }
     button[variant="danger"]:active {
       background: #7D1710;
       border-color: #7D1710;
+      color: #FFFFFF;
     }
 
     /* ---- Success — filled green ---- */
@@ -149,10 +151,12 @@ export class SqButton extends LitElement {
     button[variant="success"]:hover {
       background: #127034;
       border-color: #127034;
+      color: #FFFFFF;
     }
     button[variant="success"]:active {
       background: #0D5A28;
       border-color: #0D5A28;
+      color: #FFFFFF;
     }
 
     /* ---- Warning — filled amber ---- */
@@ -164,25 +168,29 @@ export class SqButton extends LitElement {
     button[variant="warning"]:hover {
       background: #924408;
       border-color: #924408;
+      color: #FFFFFF;
     }
     button[variant="warning"]:active {
       background: #763606;
       border-color: #763606;
+      color: #FFFFFF;
     }
 
     /* ---- Info — filled blue ---- */
     button[variant="info"] {
       background: var(--sq-color-info);
-      color: var(--sq-fg-inverse);
+      color: var(--sq-fg-on-semantic, #FFFFFF);
       border-color: var(--sq-color-info);
     }
     button[variant="info"]:hover {
       background: #1D4ED8;
       border-color: #1D4ED8;
+      color: #FFFFFF;
     }
     button[variant="info"]:active {
       background: #1E40AF;
       border-color: #1E40AF;
+      color: #FFFFFF;
     }
 
     /* ---- Sizes ---- */
