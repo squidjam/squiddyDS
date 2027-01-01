@@ -344,6 +344,8 @@ test.describe('sq-theme', () => {
       <script type="module">
         import '/src/components/layout/sq-theme.js';
         import '/src/components/interactive/sq-button.js';
+        import '/src/components/form/sq-input.js';
+        import '/src/components/navigation/sq-link.js';
       </script>
       <div id="container"></div>
     `);
@@ -461,6 +463,125 @@ test.describe('sq-theme', () => {
     })).toBe('#0A1A2E');
   });
 
+  test('named themes inherit dark mode and return to their light colors', async ({ page }) => {
+    await page.locator('#container').evaluate(el => {
+      el.innerHTML = `
+        <sq-theme sq-mode="dark">
+          <sq-theme id="red" sq-theme="red">
+            <div id="red-muted" style="color: var(--sq-fg-muted)">Muted</div>
+            <sq-button id="red-danger" variant="danger">Danger</sq-button>
+          </sq-theme>
+          <sq-theme id="cyan" sq-theme="cyan"></sq-theme>
+        </sq-theme>`;
+    });
+    await page.locator('sq-theme').evaluateAll(elements => Promise.all(elements.map(el => (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete)));
+
+    for (const [id, darkBackground, darkForeground, lightBackground] of [
+      ['red', '#1A0F0F', '#FFB4B4', '#FFF5F5'],
+      ['cyan', '#0A1520', '#90E0EF', '#F0FAFF'],
+    ]) {
+      const theme = page.locator(`#${id}`);
+      await expect(theme).toHaveAttribute('data-effective-mode', 'dark');
+      const values = await theme.evaluate(el => {
+        const styles = getComputedStyle(el.shadowRoot!.querySelector('.theme-wrapper')!);
+        return [styles.getPropertyValue('--sq-bg-default').trim(), styles.getPropertyValue('--sq-fg-default').trim()];
+      });
+      expect(values).toEqual([darkBackground, darkForeground]);
+
+      await page.locator('#container > sq-theme').evaluate(el => el.setAttribute('sq-mode', 'light'));
+      await expect(theme).toHaveAttribute('data-effective-mode', 'light');
+      await expect.poll(() => theme.evaluate(el => getComputedStyle(el.shadowRoot!.querySelector('.theme-wrapper')!).getPropertyValue('--sq-bg-default').trim())).toBe(lightBackground);
+      await page.locator('#container > sq-theme').evaluate(el => el.setAttribute('sq-mode', 'dark'));
+    }
+
+    const semanticContrast = await page.locator('#red').evaluate(theme => {
+      const luminance = (color: string) => {
+        const values = color.match(/[\d.]+/g)!.slice(0, 3).map(Number).map(value => {
+          const channel = value / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
+      };
+      const ratio = (foreground: string, background: string) => {
+        const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+        return (values[0] + 0.05) / (values[1] + 0.05);
+      };
+      // The nested wrapper is transparent, so text is painted over the outer wrapper.
+      const paintedStyles = getComputedStyle(theme.parentElement!.shadowRoot!.querySelector('.theme-wrapper')!);
+      const muted = theme.querySelector('#red-muted')!;
+      const danger = theme.querySelector('#red-danger')!.shadowRoot!.querySelector('button')!;
+      return {
+        muted: ratio(getComputedStyle(muted).color, paintedStyles.backgroundColor),
+        danger: ratio(getComputedStyle(danger).color, getComputedStyle(danger).backgroundColor),
+      };
+    });
+    expect(semanticContrast.muted).toBeGreaterThanOrEqual(4.5);
+    expect(semanticContrast.danger).toBeGreaterThanOrEqual(4.5);
+
+    await page.locator('#container').evaluate(el => {
+      el.innerHTML = '<sq-theme sq-theme="blue" sq-mode="dark"><sq-button>Primary</sq-button></sq-theme>';
+    });
+    await page.locator('sq-theme, sq-button').evaluateAll(elements => Promise.all(elements.map(el => (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete)));
+    const blueButtonContrast = await page.locator('sq-button').evaluate(button => {
+      const luminance = (color: string) => {
+        const values = color.match(/[\d.]+/g)!.slice(0, 3).map(Number).map(value => {
+          const channel = value / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
+      };
+      const styles = getComputedStyle(button.shadowRoot!.querySelector('button')!);
+      const values = [luminance(styles.color), luminance(styles.backgroundColor)].sort((a, b) => b - a);
+      return (values[0] + 0.05) / (values[1] + 0.05);
+    });
+    expect(blueButtonContrast).toBeGreaterThanOrEqual(4.5);
+  });
+
+  for (const scheme of ['explicit', 'system']) {
+    test(`semantic button states stay readable in ${scheme} dark mode`, async ({ page }) => {
+      if (scheme === 'system') await page.emulateMedia({ colorScheme: 'dark' });
+      await page.evaluate(scheme => {
+        const root = document.documentElement;
+        if (scheme === 'explicit') root.setAttribute('sq-mode', 'dark');
+        root.style.setProperty('--sq-transition-color', 'none');
+        const buttons = (scope: string) => ['danger', 'success', 'warning', 'info']
+          .map(variant => `<sq-button variant="${variant}" data-scope="${scope}">${scope} ${variant}</sq-button>`).join('');
+        document.getElementById('container')!.innerHTML = `
+          ${buttons('global')}
+          <sq-theme sq-mode="dark">
+            ${buttons('mode-only')}
+            <sq-theme sq-theme="red">${buttons('nested-red')}</sq-theme>
+          </sq-theme>
+          <sq-theme sq-preset="ocean" sq-mode="dark">${buttons('preset')}</sq-theme>`;
+      }, scheme);
+
+      const hosts = page.locator('sq-button');
+      await expect(hosts).toHaveCount(16);
+      for (const host of await hosts.all()) {
+        const button = host.locator('button');
+        const ratio = () => button.evaluate(el => {
+          const luminance = (color: string) => {
+            const values = color.match(/[\d.]+/g)!.slice(0, 3).map(Number).map(value => {
+              const channel = value / 255;
+              return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+            });
+            return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
+          };
+          const styles = getComputedStyle(el);
+          const values = [luminance(styles.color), luminance(styles.backgroundColor)].sort((a, b) => b - a);
+          return (values[0] + 0.05) / (values[1] + 0.05);
+        });
+        const name = (await host.textContent())!;
+        expect(await ratio(), `${name} default`).toBeGreaterThanOrEqual(4.5);
+        await button.hover();
+        expect(await ratio(), `${name} hover`).toBeGreaterThanOrEqual(4.5);
+        await page.mouse.down();
+        expect(await ratio(), `${name} active`).toBeGreaterThanOrEqual(4.5);
+        await page.mouse.up();
+      }
+    });
+  }
+
   test('preset text and button states maintain WCAG AA contrast', async ({ page }) => {
     const failures = await page.evaluate(async () => {
       const container = document.getElementById('container')!;
@@ -476,7 +597,10 @@ test.describe('sq-theme', () => {
       await Promise.all(Array.from(container.querySelectorAll('sq-theme, sq-button'), el => (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete));
 
       const luminance = (color: string) => {
-        const values = color.match(/[\d.]+/g)!.slice(0, 3).map(Number).map(value => {
+        const values = (color.startsWith('#')
+          ? [color.slice(1, 3), color.slice(3, 5), color.slice(5, 7)].map(value => Number.parseInt(value, 16))
+          : color.match(/[\d.]+/g)!.slice(0, 3).map(Number)
+        ).map(value => {
           const channel = value / 255;
           return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
         });
@@ -506,5 +630,100 @@ test.describe('sq-theme', () => {
     });
 
     expect(failures).toEqual([]);
+  });
+
+  test('pink light text and controls meet WCAG AA contrast without changing dark mode', async ({ page }) => {
+    const result = await page.evaluate(async () => {
+      const container = document.getElementById('container')!;
+      container.innerHTML = `
+        <sq-theme id="pink-light" sq-theme="pink" sq-mode="light">
+          <sq-button variant="primary">Primary</sq-button>
+          <sq-input label="Input" placeholder="Placeholder"></sq-input>
+          <sq-link id="pink-link" href="#pink-link">Link</sq-link>
+        </sq-theme>
+        <sq-theme id="pink-dark" sq-theme="pink" sq-mode="dark"></sq-theme>
+        <sq-theme sq-mode="dark">
+          <sq-theme id="pink-inherited-dark" sq-theme="pink"></sq-theme>
+        </sq-theme>`;
+      await Promise.all(Array.from(container.querySelectorAll('sq-theme, sq-button, sq-input, sq-link'), el => (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete));
+
+      const luminance = (color: string) => {
+        const values = (color.startsWith('#')
+          ? [color.slice(1, 3), color.slice(3, 5), color.slice(5, 7)].map(value => Number.parseInt(value, 16))
+          : color.match(/[\d.]+/g)!.slice(0, 3).map(Number)
+        ).map(value => {
+          const channel = value / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
+      };
+      const contrast = (foreground: string, background: string) => {
+        const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+        return (values[0] + 0.05) / (values[1] + 0.05);
+      };
+      const readToken = (id: string, token: string) => {
+        const theme = document.getElementById(id)!;
+        const wrapper = theme.shadowRoot!.querySelector('.theme-wrapper')!;
+        return getComputedStyle(wrapper).getPropertyValue(token).trim();
+      };
+      const button = document.querySelector('#pink-light sq-button')!.shadowRoot!.querySelector('button')!;
+      const buttonStyles = getComputedStyle(button);
+      const input = document.querySelector('#pink-light sq-input')!.shadowRoot!.querySelector('.input-row')!;
+      const inputStyles = getComputedStyle(input);
+      const placeholderStyles = getComputedStyle(input.querySelector('input')!, '::placeholder');
+      const placeholderChannels = placeholderStyles.color.match(/[\d.]+/g)!.map(Number);
+      const backgroundChannels = inputStyles.backgroundColor.match(/[\d.]+/g)!.map(Number);
+      const placeholderOpacity = Number(placeholderStyles.opacity) * (placeholderChannels[3] ?? 1);
+      const placeholderColor = `rgb(${placeholderChannels.slice(0, 3).map((channel, index) =>
+        channel * placeholderOpacity + backgroundChannels[index] * (1 - placeholderOpacity)
+      ).join(', ')})`;
+      const link = document.getElementById('pink-link')!.shadowRoot!.querySelector('a')!;
+      const linkStyles = getComputedStyle(link);
+
+      return {
+        mutedOnDefault: contrast(readToken('pink-light', '--sq-fg-muted'), readToken('pink-light', '--sq-bg-default')),
+        mutedOnSubtle: contrast(readToken('pink-light', '--sq-fg-muted'), readToken('pink-light', '--sq-bg-subtle')),
+        primaryButton: contrast(buttonStyles.color, buttonStyles.backgroundColor),
+        inputBorder: contrast(inputStyles.borderLeftColor, inputStyles.backgroundColor),
+        inputPlaceholder: contrast(placeholderColor, inputStyles.backgroundColor),
+        link: contrast(linkStyles.color, readToken('pink-light', '--sq-bg-default')),
+        darkMuted: readToken('pink-dark', '--sq-fg-muted'),
+        darkAccent: readToken('pink-dark', '--sq-accent-primary'),
+        inheritedDarkMuted: readToken('pink-inherited-dark', '--sq-fg-muted'),
+        inheritedDarkAccent: readToken('pink-inherited-dark', '--sq-accent-primary'),
+      };
+    });
+
+    expect(result.mutedOnDefault).toBeGreaterThanOrEqual(4.5);
+    expect(result.mutedOnSubtle).toBeGreaterThanOrEqual(4.5);
+    expect(result.primaryButton).toBeGreaterThanOrEqual(4.5);
+    expect(result.inputBorder).toBeGreaterThanOrEqual(3);
+    expect(result.inputPlaceholder).toBeGreaterThanOrEqual(4.5);
+    expect(result.link).toBeGreaterThanOrEqual(4.5);
+    expect(result.darkMuted).toBe('#CC5490');
+    expect(result.darkAccent).toBe('#FF69B4');
+    expect(result.inheritedDarkMuted).toBe('#CC5490');
+    expect(result.inheritedDarkAccent).toBe('#FF69B4');
+
+    await page.locator('#pink-link a').hover();
+    await expect.poll(() => page.locator('#pink-link').evaluate(link => getComputedStyle(link.shadowRoot!.querySelector('a')!).color)).toBe('rgb(142, 31, 88)');
+    const hoverContrast = await page.locator('#pink-link').evaluate(link => {
+      const luminance = (color: string) => {
+        const values = (color.startsWith('#')
+          ? [color.slice(1, 3), color.slice(3, 5), color.slice(5, 7)].map(value => Number.parseInt(value, 16))
+          : color.match(/[\d.]+/g)!.slice(0, 3).map(Number)
+        ).map(value => {
+          const channel = value / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
+      };
+      const styles = getComputedStyle(link.shadowRoot!.querySelector('a')!);
+      const wrapper = document.getElementById('pink-light')!.shadowRoot!.querySelector('.theme-wrapper')!;
+      const background = getComputedStyle(wrapper).getPropertyValue('--sq-bg-default').trim();
+      const values = [luminance(styles.color), luminance(background)].sort((a, b) => b - a);
+      return (values[0] + 0.05) / (values[1] + 0.05);
+    });
+    expect(hoverContrast).toBeGreaterThanOrEqual(4.5);
   });
 });

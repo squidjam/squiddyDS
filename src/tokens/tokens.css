@@ -23,6 +23,7 @@ html[sq-mode="light"],
   --sq-fg-default: #370130;
   --sq-fg-muted: #8A3D8F;
   --sq-fg-inverse: #FFFDF8;
+  --sq-fg-on-semantic: #FFFFFF;
   --sq-fg-link: #AF019A;
   --sq-fg-link-hover: #FE00F0;
 
@@ -128,6 +129,7 @@ html[sq-mode="dark"],
   --sq-fg-default: #F0ABFC;
   --sq-fg-muted: #BB5DAF;
   --sq-fg-inverse: #1A0F23;
+  --sq-fg-on-semantic: #1A0F23;
   --sq-fg-link: #F0ABFC;
   --sq-fg-link-hover: #D946EF;
 
@@ -175,6 +177,7 @@ html[sq-mode="dark"],
     --sq-fg-default: #F0ABFC;
     --sq-fg-muted: #BB5DAF;
     --sq-fg-inverse: #1A0F23;
+    --sq-fg-on-semantic: #1A0F23;
     --sq-fg-link: #F0ABFC;
     --sq-fg-link-hover: #D946EF;
     --sq-border-default: rgba(217, 70, 239, 0.3);

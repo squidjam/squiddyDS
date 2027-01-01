@@ -1,22 +1,25 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
-import { state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
 import { LitElement } from 'lit';
-import './sq-drawer';
+import '../overlay/sq-drawer';
 import '../interactive/sq-button';
 
 // Helper component to demonstrate drawer toggle
 class DrawerDemo extends LitElement {
   @state() open = false;
+  @property({ type: String }) position = 'right';
+  @property({ type: String }) title = '';
 
   toggle() {
     this.open = !this.open;
   }
 
-  render(position: string, title: string) {
+  render() {
+    const { position, title } = this;
     return html`
       <sq-button @click=${this.toggle}>Open ${position} Drawer</sq-button>
-      <sq-drawer .open=${this.open} position=${position} title=${title}>
+      <sq-drawer .open=${this.open} position=${position} label=${title}>
         <div slot="header">${title}</div>
         <p>This is the drawer content. You can place any content here, including forms, lists, or detailed information.</p>
         <p>The drawer slides in from the ${position} side and can be closed by clicking the overlay, the close button, or programmatically.</p>
@@ -60,7 +63,7 @@ export const Bottom: Story = {
 
 export const PreOpen: Story = {
   render: () => html`
-    <sq-drawer open position="right" title="Settings">
+    <sq-drawer open position="right" label="Settings">
       <div slot="header">Settings</div>
       <p>This drawer is open by default. Use the <code>open</code> attribute to control visibility.</p>
       <ul>

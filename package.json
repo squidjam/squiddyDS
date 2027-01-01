@@ -12,7 +12,8 @@
   "types": "dist/index.d.ts",
   "type": "module",
   "sideEffects": [
-    "dist/squiddy-ds.js",
+    "dist/**/*.js",
+    "src/components/**/*.ts",
     "src/tokens/tokens.css"
   ],
   "exports": {
