@@ -390,7 +390,6 @@
     "vite-plugin-dts": "^5.1.2"
   },
   "overrides": {
-    "ua-parser-js": "1.0.42",
     "ws": "8.23.4"
   }
 }
