@@ -128,7 +128,7 @@ export class SqButton extends LitElement {
     /* ---- Danger — filled red ---- */
     button[variant="danger"] {
       background: var(--sq-color-danger);
-      color: var(--sq-fg-inverse);
+      color: var(--sq-fg-on-semantic, #FFFFFF);
       border-color: var(--sq-color-danger);
     }
     button[variant="danger"]:hover {
@@ -143,7 +143,7 @@ export class SqButton extends LitElement {
     /* ---- Success — filled green ---- */
     button[variant="success"] {
       background: var(--sq-color-success);
-      color: var(--sq-fg-inverse);
+      color: var(--sq-fg-on-semantic, #FFFFFF);
       border-color: var(--sq-color-success);
     }
     button[variant="success"]:hover {
@@ -158,7 +158,7 @@ export class SqButton extends LitElement {
     /* ---- Warning — filled amber ---- */
     button[variant="warning"] {
       background: var(--sq-color-warning);
-      color: var(--sq-fg-inverse);
+      color: var(--sq-fg-on-semantic, #FFFFFF);
       border-color: var(--sq-color-warning);
     }
     button[variant="warning"]:hover {

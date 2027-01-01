@@ -223,4 +223,20 @@ test.describe('sq-drawer', () => {
     const drawer = page.locator('sq-drawer');
     await expect(drawer).toBeVisible();
   });
+
+  test('renders footer content and anchors bottom drawers', async ({ page }) => {
+    await page.locator('#container').evaluate(el => {
+      el.innerHTML = '<sq-drawer open position="bottom"><p>Content</p><button slot="footer">Confirm</button></sq-drawer>';
+    });
+    const drawer = page.locator('sq-drawer');
+    await expect(drawer.locator('button[slot="footer"]')).toHaveCount(1);
+    await expect.poll(() => drawer.evaluate(el => el.shadowRoot!.querySelector('slot[name="footer"]')!.assignedElements().length)).toBe(1);
+    const position = await drawer.locator('.drawer').evaluate(el => ({
+      bottom: getComputedStyle(el).bottom,
+      bottomEdge: el.getBoundingClientRect().bottom,
+      viewportHeight: window.innerHeight,
+    }));
+    expect(position.bottom).toBe('0px');
+    expect(position.bottomEdge).toBe(position.viewportHeight);
+  });
 });

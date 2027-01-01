@@ -467,26 +467,74 @@ test.describe('sq-theme', () => {
     await page.locator('#container').evaluate(el => {
       el.innerHTML = `
         <sq-theme sq-mode="dark">
-          <sq-theme id="red" sq-theme="red"></sq-theme>
+          <sq-theme id="red" sq-theme="red">
+            <div id="red-muted" style="color: var(--sq-fg-muted)">Muted</div>
+            <sq-button id="red-danger" variant="danger">Danger</sq-button>
+          </sq-theme>
           <sq-theme id="cyan" sq-theme="cyan"></sq-theme>
         </sq-theme>`;
     });
     await page.locator('sq-theme').evaluateAll(elements => Promise.all(elements.map(el => (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete)));
 
-    for (const [id, lightBackground] of [['red', '#FFF5F5'], ['cyan', '#F0FAFF']]) {
+    for (const [id, darkBackground, darkForeground, lightBackground] of [
+      ['red', '#1A0F0F', '#FFB4B4', '#FFF5F5'],
+      ['cyan', '#0A1520', '#90E0EF', '#F0FAFF'],
+    ]) {
       const theme = page.locator(`#${id}`);
       await expect(theme).toHaveAttribute('data-effective-mode', 'dark');
       const values = await theme.evaluate(el => {
         const styles = getComputedStyle(el.shadowRoot!.querySelector('.theme-wrapper')!);
         return [styles.getPropertyValue('--sq-bg-default').trim(), styles.getPropertyValue('--sq-fg-default').trim()];
       });
-      expect(values).toEqual(['#1A0F23', '#F8F4FF']);
+      expect(values).toEqual([darkBackground, darkForeground]);
 
       await page.locator('#container > sq-theme').evaluate(el => el.setAttribute('sq-mode', 'light'));
       await expect(theme).toHaveAttribute('data-effective-mode', 'light');
       await expect.poll(() => theme.evaluate(el => getComputedStyle(el.shadowRoot!.querySelector('.theme-wrapper')!).getPropertyValue('--sq-bg-default').trim())).toBe(lightBackground);
       await page.locator('#container > sq-theme').evaluate(el => el.setAttribute('sq-mode', 'dark'));
     }
+
+    const semanticContrast = await page.locator('#red').evaluate(theme => {
+      const luminance = (color: string) => {
+        const values = color.match(/[\d.]+/g)!.slice(0, 3).map(Number).map(value => {
+          const channel = value / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
+      };
+      const ratio = (foreground: string, background: string) => {
+        const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+        return (values[0] + 0.05) / (values[1] + 0.05);
+      };
+      const wrapper = theme.shadowRoot!.querySelector('.theme-wrapper')!;
+      const wrapperStyles = getComputedStyle(wrapper);
+      const muted = theme.querySelector('#red-muted')!;
+      const danger = theme.querySelector('#red-danger')!.shadowRoot!.querySelector('button')!;
+      return {
+        muted: ratio(getComputedStyle(muted).color, wrapperStyles.backgroundColor),
+        danger: ratio(getComputedStyle(danger).color, getComputedStyle(danger).backgroundColor),
+      };
+    });
+    expect(semanticContrast.muted).toBeGreaterThanOrEqual(4.5);
+    expect(semanticContrast.danger).toBeGreaterThanOrEqual(4.5);
+
+    await page.locator('#container').evaluate(el => {
+      el.innerHTML = '<sq-theme sq-theme="blue" sq-mode="dark"><sq-button>Primary</sq-button></sq-theme>';
+    });
+    await page.locator('sq-theme, sq-button').evaluateAll(elements => Promise.all(elements.map(el => (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete)));
+    const blueButtonContrast = await page.locator('sq-button').evaluate(button => {
+      const luminance = (color: string) => {
+        const values = color.match(/[\d.]+/g)!.slice(0, 3).map(Number).map(value => {
+          const channel = value / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
+      };
+      const styles = getComputedStyle(button.shadowRoot!.querySelector('button')!);
+      const values = [luminance(styles.color), luminance(styles.backgroundColor)].sort((a, b) => b - a);
+      return (values[0] + 0.05) / (values[1] + 0.05);
+    });
+    expect(blueButtonContrast).toBeGreaterThanOrEqual(4.5);
   });
 
   test('preset text and button states maintain WCAG AA contrast', async ({ page }) => {

@@ -74,6 +74,7 @@ export class SqDrawer extends LitElement {
     }
 
     :host([position="bottom"]) .drawer {
+      top: auto;
       bottom: 0;
       left: 0;
       right: 0;
@@ -153,7 +154,6 @@ export class SqDrawer extends LitElement {
   @property({ type: Boolean }) closeOnEscape = true;
 
   @state() private _hasHeaderSlot = false;
-  @state() private _hasFooterSlot = false;
 
   override connectedCallback() {
     super.connectedCallback();
@@ -185,8 +185,6 @@ export class SqDrawer extends LitElement {
 
   override firstUpdated() {
     const headerSlot = this.renderRoot.querySelector('slot[name="header"]') as HTMLSlotElement | null;
-    const footerSlot = this.renderRoot.querySelector('slot[name="footer"]') as HTMLSlotElement | null;
-
     if (headerSlot) {
       headerSlot.addEventListener('slotchange', () => {
         this._hasHeaderSlot = headerSlot.assignedElements().length > 0;
@@ -195,13 +193,6 @@ export class SqDrawer extends LitElement {
       this._hasHeaderSlot = headerSlot.assignedElements().length > 0;
     }
 
-    if (footerSlot) {
-      footerSlot.addEventListener('slotchange', () => {
-        this._hasFooterSlot = footerSlot.assignedElements().length > 0;
-        this.requestUpdate();
-      });
-      this._hasFooterSlot = footerSlot.assignedElements().length > 0;
-    }
   }
 
   private _onKeyDown = (e: KeyboardEvent) => {
@@ -240,9 +231,7 @@ export class SqDrawer extends LitElement {
           </div>
         ` : ''}
         <div class="body"><slot></slot></div>
-        ${this._hasFooterSlot ? html`
-          <div class="footer"><slot name="footer"></slot></div>
-        ` : ''}
+        <div class="footer"><slot name="footer"></slot></div>
       </div>
     `;
   }
