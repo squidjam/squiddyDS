@@ -463,6 +463,32 @@ test.describe('sq-theme', () => {
     })).toBe('#0A1A2E');
   });
 
+  test('named themes inherit dark mode and return to their light colors', async ({ page }) => {
+    await page.locator('#container').evaluate(el => {
+      el.innerHTML = `
+        <sq-theme sq-mode="dark">
+          <sq-theme id="red" sq-theme="red"></sq-theme>
+          <sq-theme id="cyan" sq-theme="cyan"></sq-theme>
+        </sq-theme>`;
+    });
+    await page.locator('sq-theme').evaluateAll(elements => Promise.all(elements.map(el => (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete)));
+
+    for (const [id, lightBackground] of [['red', '#FFF5F5'], ['cyan', '#F0FAFF']]) {
+      const theme = page.locator(`#${id}`);
+      await expect(theme).toHaveAttribute('data-effective-mode', 'dark');
+      const values = await theme.evaluate(el => {
+        const styles = getComputedStyle(el.shadowRoot!.querySelector('.theme-wrapper')!);
+        return [styles.getPropertyValue('--sq-bg-default').trim(), styles.getPropertyValue('--sq-fg-default').trim()];
+      });
+      expect(values).toEqual(['#1A0F23', '#F8F4FF']);
+
+      await page.locator('#container > sq-theme').evaluate(el => el.setAttribute('sq-mode', 'light'));
+      await expect(theme).toHaveAttribute('data-effective-mode', 'light');
+      await expect.poll(() => theme.evaluate(el => getComputedStyle(el.shadowRoot!.querySelector('.theme-wrapper')!).getPropertyValue('--sq-bg-default').trim())).toBe(lightBackground);
+      await page.locator('#container > sq-theme').evaluate(el => el.setAttribute('sq-mode', 'dark'));
+    }
+  });
+
   test('preset text and button states maintain WCAG AA contrast', async ({ page }) => {
     const failures = await page.evaluate(async () => {
       const container = document.getElementById('container')!;
@@ -551,7 +577,11 @@ test.describe('sq-theme', () => {
       const buttonStyles = getComputedStyle(button);
       const input = document.querySelector('#pink-light sq-input')!.shadowRoot!.querySelector('.input-row')!;
       const inputStyles = getComputedStyle(input);
-      const placeholderColor = getComputedStyle(input.querySelector('input')!, '::placeholder').color;
+      const placeholderStyles = getComputedStyle(input.querySelector('input')!, '::placeholder');
+      const foreground = placeholderStyles.color.match(/[\d.]+/g)!.map(Number);
+      const background = inputStyles.backgroundColor.match(/[\d.]+/g)!.map(Number);
+      const alpha = (foreground[3] ?? 1) * Number(placeholderStyles.opacity);
+      const placeholderColor = `rgb(${foreground.slice(0, 3).map((value, i) => value * alpha + background[i] * (1 - alpha)).join(', ')})`;
       const link = document.getElementById('pink-link')!.shadowRoot!.querySelector('a')!;
       const linkStyles = getComputedStyle(link);
 

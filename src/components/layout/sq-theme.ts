@@ -1084,7 +1084,7 @@ export class SqTheme extends LitElement {
     /* Nested mode fallbacks keep the nearest light/dark boundary local while
        allowing the active theme's accent tokens to continue inheriting. */
     :host([sq-mode="dark"]:not([sq-theme]):not([sq-preset])) .theme-wrapper,
-    :host([data-effective-mode="dark"]:not([sq-mode="dark"]):not([sq-theme="pink"])) .theme-wrapper {
+    :host([data-effective-mode="dark"]:not([sq-mode="dark"]):where(:not([sq-theme="pink"]))) .theme-wrapper {
       --sq-bg-gradient: none;
       --sq-bg-default: #1A0F23;
       --sq-bg-surface: #2D1B26;
