@@ -551,7 +551,13 @@ test.describe('sq-theme', () => {
       const buttonStyles = getComputedStyle(button);
       const input = document.querySelector('#pink-light sq-input')!.shadowRoot!.querySelector('.input-row')!;
       const inputStyles = getComputedStyle(input);
-      const placeholderColor = getComputedStyle(input.querySelector('input')!, '::placeholder').color;
+      const placeholderStyles = getComputedStyle(input.querySelector('input')!, '::placeholder');
+      const placeholderChannels = placeholderStyles.color.match(/[\d.]+/g)!.map(Number);
+      const backgroundChannels = inputStyles.backgroundColor.match(/[\d.]+/g)!.map(Number);
+      const placeholderOpacity = Number(placeholderStyles.opacity) * (placeholderChannels[3] ?? 1);
+      const placeholderColor = `rgb(${placeholderChannels.slice(0, 3).map((channel, index) =>
+        channel * placeholderOpacity + backgroundChannels[index] * (1 - placeholderOpacity)
+      ).join(', ')})`;
       const link = document.getElementById('pink-link')!.shadowRoot!.querySelector('a')!;
       const linkStyles = getComputedStyle(link);
 
